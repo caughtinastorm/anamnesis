@@ -28,14 +28,62 @@
 <body class="simple-ui">
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- Single Centered Mobile Shell Wrapper -->
+  <!-- Main App Shell -->
   <div class="app-container">
 
-    <!-- App Header -->
+    <!-- App Sidebar Navigation: 3 Core Pillars + Add Cards + Status Pill -->
+    <nav class="app-nav" aria-label="Main navigation">
+      <div class="sidebar-brand-wrapper">
+        <button type="button" id="sidebar-logo-home" class="sidebar-brand-btn" aria-label="anamnesis home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="7" width="14" height="15" rx="3"></rect><path d="M8 3h8a3 3 0 0 1 3 3M5 11h14"></path></svg>
+          <span>anamnesis<span class="brand-period">.</span></span>
+        </button>
+      </div>
+
+      <button type="button" id="btn-sidebar-add-cards" class="btn-sidebar-add" data-open-add="" title="Add card or import">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>Add Cards</span>
+      </button>
+
+      <div class="sidebar-nav-links">
+        <button class="nav-item active" data-view="view-review" id="nav-item-today">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span class="nav-label">Today</span>
+          <span class="nav-badge hidden" id="nav-due-badge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="view-decks" id="nav-item-library">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+            <line x1="7" y1="20" x2="17" y2="20"></line>
+          </svg>
+          <span class="nav-label">Library</span>
+        </button>
+
+        <button class="nav-item" data-view="view-analytics" id="nav-item-insights">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3v18h18"></path>
+            <path d="M18 9l-5 5-4-4-3 3"></path>
+          </svg>
+          <span class="nav-label">Insights</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="nav-item nav-footer-pill" data-view="view-settings" id="nav-settings-status-pill" title="Open sync & preferences">
+          <span class="status-indicator-dot synced" id="sidebar-sync-dot">●</span>
+          <span class="nav-footer-text" id="sidebar-sync-status">Synced</span> · <span class="nav-footer-label">Preferences</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- App Header: Hidden on desktop, brand & sync anchor on mobile -->
     <header class="app-header">
       <button type="button" id="header-logo-home" class="simple-brand" aria-label="anamnesis home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="7" width="14" height="15" rx="3"></rect><path d="M8 3h8a3 3 0 0 1 3 3M5 11h14"></path></svg><span>anamnesis<span class="brand-period">.</span></span></button>
       <div style="display: flex; align-items: center; gap: 8px;">
-
         <button type="button" class="header-sync" id="header-sync-status" title="Open sync settings">
           <svg class="sync-icon-svg" viewBox="0 0 24 24">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -48,23 +96,110 @@
     <!-- Main View Container -->
     <main id="main-content" class="app-content" tabindex="-1">
 
-      <!-- VIEW 1: REVIEW & DASHBOARD -->
+      <!-- VIEW 1: TODAY (Daily Study Hub) -->
       <section id="view-review" class="app-view active">
 
         <!-- Dashboard Sub-view -->
-        <div id="subview-dashboard" class="subview active"><div class="today-intro"><p class="eyebrow">YOUR DAILY PRACTICE</p><h2>Today</h2><p>Pick a deck. Take one small step.</p></div>
-<article class="today-card">
-  <div class="today-scope"><span>Today’s practice</span><label class="scope-select"><span class="sr-only">Deck to study</span><select id="today-deck-select" aria-label="Deck to study"><option value="all">All decks</option></select></label></div>
-  <div class="today-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="7" width="14" height="15" rx="3"></rect><path d="M8 3h8a3 3 0 0 1 3 3M5 11h14"></path></svg></div>
-  <div class="today-status" aria-live="polite"><span id="hero-due-large-num" class="today-number">0</span><h3 id="hero-due-status-title">cards ready to review</h3></div>
-  <p id="simple-session-hint" class="today-hint">One card at a time. Your progress is always saved.</p>
-  <div id="today-primary-actions"><button id="btn-start-review" class="btn btn-primary btn-start-simple" type="button">Start reviewing <span aria-hidden="true">→</span></button></div>
-  <div class="today-scope-reset"><button id="btn-dashboard-reset-deck" class="btn-text hidden">Use all decks</button></div>
-</article>
-<details class="quiet-options"><summary>Other ways to study</summary><div id="practice-secondary-slot"><button id="btn-force-review" type="button" class="btn btn-secondary">Practice anytime</button></div><p>Revisit any card without changing its review schedule.</p></details>
-<p class="save-note"><span aria-hidden="true">✓</span> Saved on this device, after every card.</p>
-<select id="deck-select" class="hidden"><option value="all">All decks</option></select>
-<span id="dashboard-deck-due-pill" class="hidden"></span><span id="dashboard-deck-stats" class="hidden"></span><div id="dashboard-empty-state" class="empty-state hidden">
+        <div id="subview-dashboard" class="subview active">
+          <div class="today-intro">
+            <h2>Today</h2>
+            <p>Your daily habit hub. One small step at a time.</p>
+          </div>
+
+          <!-- Hero Flashcard Stack (Center Stage) -->
+          <div class="hero-card-stack-container">
+            <div class="card-stack-edge edge-2" aria-hidden="true"></div>
+            <div class="card-stack-edge edge-1" aria-hidden="true"></div>
+            <article class="today-card hero-main-card">
+              <div class="card-top-bar">
+                <!-- Deck Switcher Pill (Notion-style) -->
+                <div class="deck-pill-wrapper">
+                  <button type="button" id="btn-hero-deck-pill" class="deck-switcher-pill" aria-haspopup="listbox" aria-expanded="false" title="Switch deck">
+                    <span class="deck-pill-icon" aria-hidden="true">🗂</span>
+                    <span id="hero-deck-pill-label" class="deck-pill-text">All Decks</span>
+                    <svg class="chevron-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <select id="today-deck-select" class="sr-only" aria-label="Deck to study">
+                    <option value="all">All decks</option>
+                  </select>
+
+                  <!-- Overflow Menu (•••) -->
+                  <div class="deck-overflow-wrap" style="position: relative;">
+                    <button type="button" id="btn-hero-deck-overflow" class="btn-icon-overflow" title="More deck options" aria-label="More deck options" aria-haspopup="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <circle cx="5" cy="12" r="2"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                        <circle cx="19" cy="12" r="2"></circle>
+                      </svg>
+                    </button>
+                    <div id="hero-deck-overflow-dropdown" class="deck-overflow-menu hidden" role="menu">
+                      <button type="button" id="menu-action-download-deck" class="menu-action-item" role="menuitem">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <span>Export Deck</span>
+                      </button>
+                      <button type="button" id="menu-action-reset-deck" class="menu-action-item danger" role="menuitem">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        <span>Reset Progress</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <button id="btn-dashboard-reset-deck" class="btn-text hidden">Use all decks</button>
+              </div>
+
+              <!-- Dropdown listbox for Notion-style deck switcher -->
+              <div id="hero-deck-dropdown-menu" class="hero-deck-dropdown hidden" role="listbox"></div>
+
+              <!-- Center of card: One bold, calm focal metric -->
+              <div class="today-focal-center" aria-live="polite">
+                <div class="today-number-row">
+                  <span id="hero-due-large-num" class="today-number">0</span>
+                  <h3 id="hero-due-status-title" class="today-status-title">cards ready</h3>
+                </div>
+                <!-- Subtle breakdown line directly underneath -->
+                <p id="today-breakdown-line" class="today-breakdown-text">0 new · 0 review · ~0 min</p>
+                <p id="simple-session-hint" class="today-hint sr-only">One card at a time. Your progress is always saved.</p>
+              </div>
+
+              <!-- Primary CTA: tactile pill button with Space shortcut -->
+              <div id="today-primary-actions" class="today-action-slot">
+                <button id="btn-start-review" class="btn btn-primary btn-start-editorial" type="button">
+                  <span>Start Daily Review</span>
+                  <kbd class="kbd-space-badge">Space</kbd>
+                </button>
+              </div>
+
+              <!-- Secondary Action: quiet text-link below it -->
+              <div id="practice-secondary-slot" class="practice-secondary-wrap">
+                <button id="btn-force-review" type="button" class="btn-text-quiet">Cram / Practice all cards without affecting schedule</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Calm Footer Strip -->
+          <div class="today-calm-footer" id="today-calm-footer">
+            <div class="calm-footer-item">
+              <span class="calm-footer-label">Reviewed Today:</span>
+              <strong id="today-reviewed-count" class="calm-footer-val">0</strong>
+            </div>
+            <span class="calm-footer-sep">·</span>
+            <div class="calm-footer-item">
+              <span class="calm-footer-label">Daily Streak:</span>
+              <strong id="today-streak-count" class="calm-footer-val">0 days</strong>
+            </div>
+            <span class="calm-footer-sep">·</span>
+            <div class="calm-footer-item">
+              <span class="calm-footer-label">Total Library:</span>
+              <strong id="today-total-library" class="calm-footer-val">0</strong>
+            </div>
+          </div>
+
+          <select id="deck-select" class="hidden"><option value="all">All decks</option></select>
+          <span id="dashboard-deck-due-pill" class="hidden"></span>
+          <span id="dashboard-deck-stats" class="hidden"></span>
+          <span id="dashboard-deck-name" class="hidden"></span>
+
+          <div id="dashboard-empty-state" class="empty-state hidden">
             <div class="empty-icon-circle">
               <svg class="empty-icon-svg" viewBox="0 0 24 24">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
@@ -77,7 +212,9 @@
                  Load JLPT N5 Kanji Deck (104 Cards)
               </button>
             </div>
-          <button class="btn btn-primary" data-view="view-decks" data-open-add="" type="button">Add your first card</button></div><span id="dashboard-deck-name" class="hidden"></span></div>
+            <button class="btn btn-primary" data-view="view-decks" data-open-add="" type="button">Add your first card</button>
+          </div>
+        </div>
 
         <!-- Study Session Sub-view -->
         <div id="subview-study" class="subview">
@@ -191,32 +328,66 @@
 
       </section>
 
-      <!-- VIEW 2: DECKS & FOLDERS (Windows Explorer Style Deck Manager) -->
+      <!-- VIEW 2: LIBRARY (Collection Browser) -->
       <section id="view-decks" class="app-view">
-        <div class="view-header">
-          <div class="view-header-content">
-            <h2>Cards</h2>
-            <p>Review a deck, find a card, or add something new.</p>
+        <div class="view-header library-header-row">
+          <div class="library-title-wrap">
+            <h2>Library</h2>
+            <span class="library-breadcrumb" id="library-breadcrumb">Library / All Decks</span>
           </div>
-        <button type="button" class="btn btn-secondary" data-view="view-import">Import</button><button type="button" class="btn btn-primary" data-open-add="" data-deck-tab="tab-add">Add card</button></div>
+          <div class="library-actions-wrap">
+            <div class="library-search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input id="simple-deck-search" type="search" placeholder="⌘K Search decks or cards..." autocomplete="off">
+            </div>
+            <div class="library-btn-dropdown-wrap" style="position: relative;">
+              <button type="button" id="btn-library-new-btn" class="btn btn-secondary btn-sm" aria-haspopup="true">
+                <span>+ New</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div id="library-new-dropdown" class="deck-overflow-menu hidden" role="menu">
+                <button type="button" id="btn-action-new-deck" class="menu-action-item" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"></rect></svg>
+                  <span>New Deck</span>
+                </button>
+                <button type="button" id="btn-action-new-folder" class="menu-action-item" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                  <span>New Folder</span>
+                </button>
+              </div>
+            </div>
+            <button type="button" id="btn-library-study-all" class="btn btn-primary btn-sm">Study All (<span id="library-total-due-count">0</span>)</button>
+            <button type="button" class="btn btn-secondary sr-only" data-view="view-import">Import</button>
+            <button type="button" class="btn btn-primary sr-only" data-open-add="" data-deck-tab="tab-add">Add card</button>
+          </div>
+        </div>
 
         <!-- Segmented Tab Navigation for Decks & Cards -->
-        <div class="decks-nav-tabs" id="decks-tab-bar" role="tablist" aria-label="Cards">
+        <div class="decks-nav-tabs" id="decks-tab-bar" role="tablist" aria-label="Library">
           <button type="button" class="btn-deck-tab active" id="deck-tab-collections" data-deck-tab="tab-collections" tabindex="0" role="tab" aria-selected="true" aria-controls="tab-collections">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"></rect></svg>
             <span>Decks</span>
           </button>
           <button type="button" class="btn-deck-tab" id="deck-tab-browser" data-deck-tab="tab-browser" tabindex="-1" role="tab" aria-selected="false" aria-controls="tab-browser">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
             <span>All cards</span>
           </button>
-          
-        <button type="button" id="deck-tab-organize" class="btn-deck-tab" data-deck-tab="tab-organize" role="tab" aria-controls="tab-organize" aria-selected="false" tabindex="-1">Organize</button></div>
+          <button type="button" id="deck-tab-organize" class="btn-deck-tab" data-deck-tab="tab-organize" role="tab" aria-controls="tab-organize" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <span>Organize</span>
+          </button>
+        </div>
 
-        <!-- Tab 1: Windows File Explorer Widget Card -->
-        <div id="tab-collections" aria-labelledby="deck-tab-collections" class="deck-tab-panel active" role="tabpanel"><div class="simple-decks-header"><h3>Your decks</h3><span id="simple-deck-count"></span></div>
-          <label class="deck-search-label" for="simple-deck-search">Find a deck</label><input id="simple-deck-search" type="search" placeholder="Search by deck or folder" autocomplete="off">
-          <div id="simple-deck-list" class="simple-deck-list"></div><div class="deck-pagination"><p id="simple-deck-page-status" role="status"></p><button id="simple-deck-more" class="btn btn-secondary hidden" type="button">Show more decks</button></div>
+        <!-- Tab 1: Decks Grid -->
+        <div id="tab-collections" aria-labelledby="deck-tab-collections" class="deck-tab-panel active" role="tabpanel">
+          <div class="simple-decks-header">
+            <span id="simple-deck-count" class="deck-count-indicator"></span>
+          </div>
+          <div id="simple-deck-list" class="simple-deck-list"></div>
+          <div class="deck-pagination">
+            <p id="simple-deck-page-status" role="status"></p>
+            <button id="simple-deck-more" class="btn btn-secondary hidden" type="button">Show more decks</button>
+          </div>
         </div>
 
         <!-- Tab 2: All Cards Browser Panel -->
@@ -444,182 +615,174 @@
         </div>
       </section>
 
-      <!-- VIEW 3: COGNITIVE ANALYTICS & REFLECTION ENGINE -->
+      <!-- VIEW 3: INSIGHTS (Human-Centered Memory Health) -->
       <section id="view-analytics" class="app-view">
-        <div class="view-header">
-          <div class="view-header-content">
-            <h2>Progress</h2>
-            <p>See your activity. Find what needs a little more practice.</p>
+        <div class="view-header insights-header-row">
+          <div class="insights-title-wrap">
+            <h2>Memory Insights</h2>
+            <p>How well your long-term memory is sticking.</p>
           </div>
-          <div class="view-header-badges">
-            <button type="button" id="btn-refresh-analytics" class="btn btn-secondary btn-sm" title="Recompute analytics">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56"></path>
-              </svg>
-              Refresh
+          <!-- Borderless inline dropdown filters aligned right with the page header -->
+          <div class="insights-filters-wrap">
+            <button type="button" id="btn-insights-deck-picker" class="filter-dropdown-pill" title="Filter by collection">
+              <span id="insights-deck-filter-label">All Decks</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
+            <button type="button" id="btn-insights-time-picker" class="filter-dropdown-pill" title="Filter by time horizon">
+              <span id="insights-time-filter-label">Last 30 Days</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <button type="button" id="btn-refresh-analytics" class="btn btn-secondary btn-sm sr-only" title="Recompute analytics">Refresh</button>
           </div>
         </div>
 
-        <!-- Analytics Controls & Horizon Filter Toolbar -->
-        <div class="card-panel analytics-toolbar-panel">
-          <div class="analytics-toolbar-left">
-            <span class="toolbar-label">Time period</span>
-            <div class="analytics-horizon-pill-group">
-              <button type="button" class="analytics-horizon-btn" data-days="7">7 Days</button>
-              <button type="button" class="analytics-horizon-btn" data-days="30">30 Days</button>
-              <button type="button" class="analytics-horizon-btn" data-days="90">90 Days</button>
-              <button type="button" class="analytics-horizon-btn active" data-days="">All Time</button>
-            </div>
+        <!-- Hidden Compatibility Toolbar for legacy event delegation and tests -->
+        <div class="sr-only" aria-hidden="true">
+          <div class="analytics-horizon-pill-group">
+            <button type="button" class="analytics-horizon-btn" data-days="7">7 Days</button>
+            <button type="button" class="analytics-horizon-btn active" data-days="30">30 Days</button>
+            <button type="button" class="analytics-horizon-btn" data-days="90">90 Days</button>
+            <button type="button" class="analytics-horizon-btn" data-days="">All Time</button>
           </div>
-          <div class="analytics-toolbar-right">
-            <span class="toolbar-label">Collection:</span>
-            <div class="analytics-deck-picker-wrap">
-              <button type="button" id="btn-analytics-deck-picker" class="gui-picker-filter-btn" title="Browse and filter by collection">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-                <span id="analytics-deck-filter-label"> All Collections</span>
-                <span id="analytics-deck-count-pill" class="gui-picker-badge">0 cards</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </button>
-              <button type="button" id="btn-analytics-clear-filter" class="gui-picker-clear-btn hidden" title="Clear filter to All Collections">✕ Clear</button>
-            </div>
-            <select id="analytics-deck-filter" class="hidden">
-              <option value="all"> All Collections</option>
-            </select>
-          </div>
-        </div><div id="progress-tabs" class="secondary-tabs" role="tablist" aria-label="Progress details" data-panel-tabs=""><button type="button" id="progress-tabs-progress-overview" role="tab" aria-controls="progress-overview" aria-selected="true" tabindex="0" class="secondary-tab active">Overview</button><button type="button" id="progress-tabs-progress-decks" role="tab" aria-controls="progress-decks" aria-selected="false" tabindex="-1" class="secondary-tab">Decks</button><button type="button" id="progress-tabs-progress-patterns" role="tab" aria-controls="progress-patterns" aria-selected="false" tabindex="-1" class="secondary-tab">Patterns</button><button type="button" id="progress-tabs-progress-model" role="tab" aria-controls="progress-model" aria-selected="false" tabindex="-1" class="secondary-tab">Model</button></div>
+          <button type="button" id="btn-analytics-deck-picker" class="gui-picker-filter-btn">
+            <span id="analytics-deck-filter-label">All Collections</span>
+            <span id="analytics-deck-count-pill">0 cards</span>
+          </button>
+          <button type="button" id="btn-analytics-clear-filter">Clear</button>
+          <select id="analytics-deck-filter">
+            <option value="all">All Collections</option>
+          </select>
+        </div>
 
-        <!-- KPI Cards Grid (4 Cards) -->
-        
+        <!-- Secondary Navigation Tabs for Deep Memory Exploration -->
+        <div id="progress-tabs" class="secondary-tabs" role="tablist" aria-label="Insights Sections" data-panel-tabs="">
+          <button type="button" id="progress-tabs-progress-overview" role="tab" aria-controls="progress-overview" aria-selected="true" tabindex="0" class="secondary-tab active">Overview</button>
+          <button type="button" id="progress-tabs-progress-decks" role="tab" aria-controls="progress-decks" aria-selected="false" tabindex="-1" class="secondary-tab">Decks</button>
+          <button type="button" id="progress-tabs-progress-patterns" role="tab" aria-controls="progress-patterns" aria-selected="false" tabindex="-1" class="secondary-tab">Patterns</button>
+          <button type="button" id="progress-tabs-progress-model" role="tab" aria-controls="progress-model" aria-selected="false" tabindex="-1" class="secondary-tab">Model</button>
+        </div>
 
-        <!-- Prescriptive Reflection & Diagnostic Action Alerts -->
-        
-        
-
-        <!-- Interactive Deck Health & Retention Matrix Table -->
-        
-        
-
-        <!-- Dual Column Analytics: Circadian Ergonomics & Model Reliability -->
-        
-
-        <!-- Timeliness / Overdue Decay Breakdown -->
-        
-
-        <!-- Word-Level Memory Traps & Leech Radar -->
-        
-        
-
-      <div id="progress-overview" class="section-panel active" role="tabpanel" aria-labelledby="progress-tabs-progress-overview"><section class="progress-activity"><h3>Activity</h3><div class="settings-section-body"><p class="activity-streak"><span id="stat-streak-days">0</span> days in a row</p><div class="stats-grid">
-            <div class="stat-card due">
-              <div class="stat-card-icon-wrap">
-                <svg class="stat-icon-svg" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" fill="none"></circle>
-                  <polyline points="12 6 12 12 16 14" stroke="currentColor"></polyline>
-                </svg>
+        <!-- Tab 1: Overview (Humanized Insights, 7-Day Forecast & Tricky Cards) -->
+        <div id="progress-overview" class="section-panel active" role="tabpanel" aria-labelledby="progress-tabs-progress-overview">
+          <!-- 4 Humanized Metric Cards -->
+          <div class="insights-kpi-grid">
+            <div class="insight-metric-card">
+              <div class="insight-metric-label">
+                <span>Recall Rate</span>
+                <span id="analytics-kpi-retention-ci" class="kpi-badge neutral">95% CI</span>
               </div>
-              <div class="stat-info">
-                <span class="stat-val" id="stat-due-count">0</span>
-                <span class="stat-label">Due Today</span>
+              <div class="insight-metric-val" id="analytics-kpi-retention">Complete your first session to unlock</div>
+              <div class="insight-metric-sub" id="analytics-kpi-retention-sub">True observed recall across reviews</div>
+            </div>
+
+            <div class="insight-metric-card">
+              <div class="insight-metric-label">
+                <span>Target Goal</span>
+                <span id="analytics-kpi-cal-status" class="kpi-badge neutral">Recommended</span>
+              </div>
+              <div class="insight-metric-val" id="analytics-kpi-cal-delta">90%</div>
+              <div class="insight-metric-sub">
+                Target retention rate · <button type="button" class="btn-text-subtle link-subtle" data-view="view-settings">Adjust in Preferences</button>
               </div>
             </div>
 
-            <div class="stat-card new">
-              <div class="stat-card-icon-wrap">
-                <svg class="stat-icon-svg" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" fill="none"></circle>
-                  <line x1="12" y1="8" x2="12" y2="16" stroke="currentColor"></line>
-                  <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor"></line>
-                </svg>
+            <div class="insight-metric-card">
+              <div class="insight-metric-label">
+                <span>Memory Strength</span>
+                <span class="kpi-badge info">Half-life</span>
               </div>
-              <div class="stat-info">
-                <span class="stat-val" id="stat-new-count">0</span>
-                <span class="stat-label">New Cards</span>
+              <div class="insight-metric-val" id="analytics-kpi-velocity">0.0 days</div>
+              <div class="insight-metric-sub" id="analytics-kpi-velocity-sub">0.0 days average interval</div>
+            </div>
+
+            <div class="insight-metric-card">
+              <div class="insight-metric-label">
+                <span>Tricky Cards</span>
+                <span id="insights-tricky-badge" class="kpi-badge neutral">Leech Radar</span>
+              </div>
+              <div class="insight-metric-val" id="analytics-kpi-leeches">0</div>
+              <div class="insight-metric-sub" id="analytics-kpi-leeches-sub">0 leeches · All clear</div>
+            </div>
+          </div>
+
+          <!-- Actionable Focus Areas: Study Forecast Chart + Tricky Cards Drill -->
+          <div class="insights-focus-areas">
+            <!-- 7-Day Study Forecast Chart -->
+            <div class="forecast-card" id="insights-forecast-section">
+              <div class="forecast-header">
+                <div>
+                  <h3>Upcoming Reviews (7 Days)</h3>
+                  <div class="forecast-subtitle">Estimated daily review workload based on memory stability</div>
+                </div>
+                <span id="forecast-total-7d" class="badge-pill">0 due</span>
+              </div>
+              <div id="insights-forecast-bars" class="forecast-bars-grid">
+                <!-- Rendered dynamically via renderStudyForecast -->
               </div>
             </div>
 
-            <div class="stat-card total">
-              <div class="stat-card-icon-wrap">
-                <svg class="stat-icon-svg" viewBox="0 0 24 24">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" fill="none"></path>
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="currentColor" fill="none"></path>
-                </svg>
+            <!-- Tricky Cards Practice List -->
+            <div class="tricky-cards-card" id="insights-tricky-section">
+              <div class="forecast-header">
+                <div>
+                  <h3>Tricky Cards</h3>
+                  <div class="forecast-subtitle">Cards with repeated lapses or high cognitive latency</div>
+                </div>
               </div>
-              <div class="stat-info">
-                <span class="stat-val" id="stat-total-count">0</span>
-                <span class="stat-label">Total Library</span>
+              <div id="insights-tricky-list" class="tricky-cards-list">
+                <!-- Rendered dynamically via renderTrickyCardsList -->
               </div>
             </div>
-          </div><div class="dashboard-card activity-heatmap-card">
-            <div class="heatmap-header">
-              <span class="heatmap-title">Study Consistency</span>
-              <span class="heatmap-subtitle" id="heatmap-reviews-count">0 reviews recorded</span>
-            </div>
-            <div class="heatmap-grid" id="dashboard-heatmap-grid">
-              <!-- 60-day heatmap squares rendered via JS -->
-            </div>
-          </div></div></section><div class="analytics-kpi-grid">
-          <div class="analytics-kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Recall rate</span>
-              <span id="analytics-kpi-retention-ci" class="kpi-badge neutral">95% CI</span>
-            </div>
-            <div class="kpi-value" id="analytics-kpi-retention">—</div>
-            <div class="kpi-subtext">True observed pass rate across reviews</div>
           </div>
 
-          
+          <!-- Hidden compatibility counters for tests and streak trackers -->
+          <div class="sr-only" aria-hidden="true">
+            <span id="stat-streak-days">0</span>
+            <span id="stat-due-count">0</span>
+            <span id="stat-new-count">0</span>
+            <span id="stat-total-count">0</span>
+            <span id="heatmap-reviews-count">0 reviews recorded</span>
+            <div id="dashboard-heatmap-grid"></div>
+            <div id="analytics-prescriptions-container"></div>
+          </div>
+        </div>
 
-          
-
-          <div class="analytics-kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Cards to revisit</span>
-              <span class="kpi-badge warning">Leech Radar</span>
+        <!-- Tab 2: Decks Matrix (Retained for in-depth collection metrics) -->
+        <div id="progress-decks" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-decks" hidden="">
+          <div class="card-panel deck-health-table-panel">
+            <div class="table-responsive-wrapper">
+              <table class="analytics-table" id="analytics-deck-table">
+                <thead>
+                  <tr>
+                    <th class="deck-table-th-sortable" data-sort="deck">Collection</th>
+                    <th class="deck-table-th-sortable" data-sort="totalCards">Cards</th>
+                    <th class="deck-table-th-sortable sorted-desc" data-sort="totalReviews">Reviews</th>
+                    <th class="deck-table-th-sortable" data-sort="empiricalRetention">Retention (95% CI)</th>
+                    <th class="deck-table-th-sortable" data-sort="avgStability">Avg Half-Life</th>
+                    <th class="deck-table-th-sortable" data-sort="stabilityVelocity">Velocity</th>
+                    <th class="deck-table-th-sortable" data-sort="avgDifficulty">Difficulty</th>
+                    <th class="deck-table-th-sortable" data-sort="efficiencyScore">Efficiency</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-deck-table-body"></tbody>
+              </table>
             </div>
-            <div class="kpi-value" id="analytics-kpi-leeches">0</div>
-            <div class="kpi-subtext" id="analytics-kpi-leeches-sub">Cards that may benefit from extra practice</div>
           </div>
-        </div><div class="analytics-section-title-row">
-          <h3>Study suggestions</h3>
-          <span class="section-subtext">Based on your recent reviews</span>
-        </div><div id="analytics-prescriptions-container" class="prescriptions-container">
-          <!-- Populated dynamically -->
-        </div></div><div id="progress-decks" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-decks" hidden=""><div class="analytics-section-title-row" style="margin-top: var(--space-6);">
-          <h3>Deck progress</h3>
-          <span class="section-subtext">Choose a deck to explore its cards</span>
-        </div><div class="card-panel deck-health-table-panel">
-          <div class="table-responsive-wrapper">
-            <table class="analytics-table" id="analytics-deck-table">
-              <thead>
-                <tr>
-                  <th class="deck-table-th-sortable" data-sort="deck">Collection</th>
-                  <th class="deck-table-th-sortable" data-sort="totalCards">Cards</th>
-                  <th class="deck-table-th-sortable sorted-desc" data-sort="totalReviews">Reviews</th>
-                  <th class="deck-table-th-sortable" data-sort="empiricalRetention">Retention (95% CI)</th>
-                  <th class="deck-table-th-sortable" data-sort="avgStability">Avg Half-Life</th>
-                  <th class="deck-table-th-sortable" data-sort="stabilityVelocity">Velocity</th>
-                  <th class="deck-table-th-sortable" data-sort="avgDifficulty">Difficulty</th>
-                  <th class="deck-table-th-sortable" data-sort="efficiencyScore">Efficiency</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="analytics-deck-table-body">
-                <!-- Populated dynamically -->
-              </tbody>
-            </table>
+          <div class="analytics-section-title-row" id="analytics-leech-radar-section" style="margin-top: 24px;">
+            <div class="section-title-with-badge">
+              <h3>Cards to revisit</h3>
+              <span class="kpi-badge warning" id="leech-radar-count-badge">0</span>
+            </div>
           </div>
-        </div><div class="analytics-section-title-row" id="analytics-leech-radar-section" style="margin-top: var(--space-6);">
-          <div class="section-title-with-badge">
-            <h3>Cards to revisit</h3>
-            <span class="kpi-badge warning" id="leech-radar-count-badge">0</span>
+          <div class="card-panel leech-radar-panel">
+            <div id="analytics-leech-list" class="leech-list"></div>
           </div>
-          <span class="section-subtext">Individual cards causing high cognitive friction, repeated lapses, or excessive response latency</span>
-        </div><div class="card-panel leech-radar-panel">
-          <div id="analytics-leech-list" class="leech-list">
-            <!-- Rendered dynamically -->
-          </div>
-        </div></div><div id="progress-patterns" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-patterns" hidden=""><div class="card-panel chart-card" id="analytics-circadian-section">
+        </div>
+
+        <!-- Tab 3: Circadian Patterns -->
+        <div id="progress-patterns" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-patterns" hidden="">
+          <div class="card-panel chart-card" id="analytics-circadian-section">
             <div class="chart-header">
               <div>
                 <h3>When you study best</h3>
@@ -627,40 +790,22 @@
               </div>
               <div id="circadian-window-insight" class="circadian-insights-wrap"></div>
             </div>
-            <div id="analytics-circadian-chart-wrap" class="chart-content-wrap">
-              <!-- SVG chart rendered via JS -->
-            </div>
-            <div class="chart-legend-row">
-              <span class="legend-item"><span class="legend-dot" style="background: rgba(255,255,255,0.2);"></span> Volume</span>
-              <span class="legend-item"><span class="legend-dot" style="background: #ffffff;"></span> Recall Accuracy</span>
-              <span class="legend-item"><span class="legend-dot" style="background: #10b981;"></span> Peak Window</span>
-              <span class="legend-item"><span class="legend-dot" style="background: #ef4444;"></span> Fatigue Window</span>
-            </div>
-          </div><div class="card-panel timeliness-panel" style="margin-top: var(--space-6);">
-          <div class="panel-header">
-            <div>
-              <h3>Review timing</h3>
-              <p>Quantifying the memory forgetting penalty when reviews fall behind schedule</p>
-            </div>
+            <div id="analytics-circadian-chart-wrap" class="chart-content-wrap"></div>
           </div>
-          <div id="analytics-timeliness-wrap" class="timeliness-wrap">
-            <!-- Rendered dynamically -->
+          <div class="card-panel timeliness-panel" style="margin-top: 24px;">
+            <div class="panel-header">
+              <div>
+                <h3>Review timing</h3>
+                <p>Quantifying the memory forgetting penalty when reviews fall behind schedule</p>
+              </div>
+            </div>
+            <div id="analytics-timeliness-wrap" class="timeliness-wrap"></div>
           </div>
-        </div></div><div id="progress-model" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-model" hidden=""><div class="analytics-kpi-grid"><div class="analytics-kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Target Calibration</span>
-              <span id="analytics-kpi-cal-status" class="kpi-badge neutral">Calibrated</span>
-            </div>
-            <div class="kpi-value" id="analytics-kpi-cal-delta">—</div>
-            <div class="kpi-subtext">Actual retention relative to FSRS target</div>
-          </div><div class="analytics-kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Memory Half-Life Gain</span>
-              <span class="kpi-badge info">ΔS Velocity</span>
-            </div>
-            <div class="kpi-value" id="analytics-kpi-velocity">0.0d</div>
-            <div class="kpi-subtext" id="analytics-kpi-velocity-sub">Days of stability gained / review</div>
-          </div></div><div class="card-panel chart-card" id="analytics-calibration-section">
+        </div>
+
+        <!-- Tab 4: FSRS-5 Model Calibration -->
+        <div id="progress-model" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-model" hidden="">
+          <div class="card-panel chart-card" id="analytics-calibration-section">
             <div class="chart-header">
               <div>
                 <h3>Scheduling accuracy</h3>
@@ -668,270 +813,338 @@
               </div>
               <span id="calibration-rating-badge" class="kpi-badge neutral">Brier: 0.0000</span>
             </div>
-            <div id="analytics-calibration-chart-wrap" class="chart-content-wrap">
-              <!-- SVG chart rendered via JS -->
-            </div>
-            <div class="chart-legend-row">
-              <span class="legend-item"><span class="legend-dot" style="background: rgba(255,255,255,0.3); border: 1px dashed #fff;"></span> Perfect Calibration Line</span>
-              <span class="legend-item"><span class="legend-dot" style="background: #10b981;"></span> Observed Decile Bins</span>
-            </div>
-          </div></div></section>
+            <div id="analytics-calibration-chart-wrap" class="chart-content-wrap"></div>
+          </div>
+        </div>
+      </section>
 
-      <!-- VIEW 4: IMPORT -->
-      <section id="view-import" class="app-view"><button type="button" class="back-link" data-view="view-decks">← Cards</button>
+      <!-- VIEW 4: ADD & IMPORT -->
+      <section id="view-import" class="app-view">
+        <button type="button" class="back-link" data-view="view-decks">← Library</button>
         <div class="view-header">
           <div class="view-header-content">
-            <h2>Import cards</h2>
-            <p>Choose a file, paste a list, or try a starter deck.</p>
-          </div>
-        </div><div id="import-tabs" class="secondary-tabs" role="tablist" aria-label="Import method" data-panel-tabs=""><button type="button" id="import-tabs-import-file-panel" role="tab" aria-controls="import-file-panel" aria-selected="true" tabindex="0" class="secondary-tab active">From a file</button><button type="button" id="import-tabs-import-text-panel" role="tab" aria-controls="import-text-panel" aria-selected="false" tabindex="-1" class="secondary-tab">Paste text</button><button type="button" id="import-tabs-import-starter-panel" role="tab" aria-controls="import-starter-panel" aria-selected="false" tabindex="-1" class="secondary-tab">Starter deck</button></div>
-
-        <!-- Preloaded Starter Decks Panel -->
-        
-
-        <!-- Universal Bulk Import Panel (Anki .apkg, CSV, TSV) -->
-        <div class="import-container card-panel"><div id="import-file-panel" class="section-panel active" role="tabpanel" aria-labelledby="import-tabs-import-file-panel"><h3>Choose your file</h3><div class="file-picker-wrapper">
-              <label for="import-file" class="btn btn-secondary file-picker-btn">Choose file</label>
-              <input type="file" id="import-file" accept=".apkg,.csv,.tsv,.txt" class="hidden">
-              <span id="import-file-name" class="file-name-label">No file selected</span>
-            </div><p class="help-text">Anki packages open a preview automatically. For a text file, continue in Paste text to preview it.</p></div><div id="import-text-panel" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="import-tabs-import-text-panel" hidden=""><h3>Paste your cards</h3><div class="text-input-wrapper">
-              <label for="import-text" class="input-label">Or paste text / CSV below:</label>
-              <textarea id="import-text" placeholder="Hablar,To speak,hablo
-Gracias,Thank you,greeting
-水|みず,Water,Essential noun" rows="6"></textarea>
-            </div><div class="import-actions">
-            <button id="btn-parse-csv" class="btn btn-primary btn-full">Preview cards</button>
-          </div><details class="quiet-options"><summary>Supported text formats</summary><div class="import-format-guide">
-            <div class="import-badge-row">
-              <span class="badge-tag card-badge"> Card-Only CSV (Clean)</span>
-              <span class="badge-tag anki-badge"> Native Anki (.apkg)</span>
-              <span class="badge-tag csv-badge">TSV / Text</span>
-            </div>
-            <p><strong>Card-Only CSV:</strong> No need to repeat folder or deck names! Just provide card data:</p>
-            <pre class="code-preview">Front,Back,Sub-text,Description
-Hablar,To speak,hablo,Regular -ar verb
-Gracias,Thank you,greeting,Common polite phrase
-水,Water,みず,Essential noun</pre>
-            <p class="help-text">Also supports 2 columns (<code>Front,Back</code>) and pipe notation: <code>漢字|かんじ,Chinese characters</code>.</p>
-          </div></details></div>
-          
-
-          <!-- GUI Visual Destination Card (Windows-style folder picker) -->
-          <div class="import-destination-card">
-            <div class="dest-card-header">
-              <div class="dest-card-info">
-                <span class="dest-label-sub">Destination deck</span>
-                <div class="dest-active-hierarchy" id="import-dest-display">
-                  <svg class="dest-folder-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-                  <span id="import-target-label" class="dest-target-name">Default</span>
-                </div>
-              </div>
-              <div class="dest-card-actions">
-                <button type="button" id="btn-import-browse-dest" class="btn btn-secondary btn-sm">Change deck</button>
-                <button type="button" id="btn-import-new-deck" class="btn btn-secondary btn-sm" title="Create a new collection to import into">New deck</button>
-              </div>
-            </div>
-
-            <!-- Hidden inputs to hold values seamlessly -->
-            <input type="hidden" id="import-dest-folder" value="">
-            <input type="hidden" id="import-dest-deck" value="Default">
-
-            <div class="dest-card-footer">
-              <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer;">
-                <input type="checkbox" id="import-use-csv-decks" checked="">
-                <span>Keep deck names included in the file</span>
-              </label>
-            </div>
-          </div>
-
-          
-
-          
-
-          
-        <div id="import-preview-section" class="import-preview-section hidden card-panel">
-          <div class="preview-header">
-            <h3>Cards Preview (<span id="preview-count">0</span>)</h3>
-            <div class="preview-actions">
-              <button id="btn-cancel-import" class="btn btn-text">Clear</button>
-              <button id="btn-confirm-import" class="btn btn-primary">Import Now</button>
-            </div>
-          </div>
-          <div class="table-container">
-            <table class="preview-table">
-              <thead>
-                <tr>
-                  <th>Folder</th>
-                  <th>Deck</th>
-                  <th>Front</th>
-                  <th>Back</th>
-                  <th>Subtext</th>
-                  <th>Description</th>
-                </tr>
-              </thead>
-              <tbody id="preview-table-body">
-                <!-- Dynamically populated -->
-              </tbody>
-            </table>
-          </div>
-        </div></div>
-
-        <!-- Preview parsed content before actual database insertion -->
-        
-      <div id="import-starter-panel" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="import-tabs-import-starter-panel" hidden=""><div class="card-panel starter-decks-panel" style="margin-bottom: var(--space-4);">
-          <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div>
-              <h3>Try a starter deck</h3>
-              <p>A ready-made deck to help you get started.</p>
-            </div>
-            
-          </div>
-
-          <div class="starter-deck-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-            <div style="max-width: 620px;">
-              <div style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.95rem; margin-bottom: 4px;">Japanese · N5 Kanji</div>
-              <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0; line-height: 1.4;">104 cards with meanings, readings, and examples.</p>
-            </div>
-            <button type="button" id="btn-load-n5-kanji" class="btn btn-primary" style="white-space: nowrap;">Add starter deck</button>
-          </div>
-        </div></div></section>
-
-      <!-- VIEW 4: SETTINGS -->
-      <section id="view-settings" class="app-view">
-        <div class="view-header">
-          <div class="view-header-content">
-            <h2>Settings</h2>
-            <p>Your study preferences, backups, and connection.</p>
+            <h2>Add &amp; Import</h2>
+            <p>Drop your flashcards from Anki, CSV, or explore curated decks.</p>
           </div>
         </div>
 
-<div id="settings-tabs" class="secondary-tabs" role="tablist" aria-label="Settings">
-<button type="button" id="settings-tab-general" role="tab" aria-controls="settings-general" aria-selected="true" tabindex="0" class="secondary-tab active">Preferences</button>
+        <div id="import-tabs" class="secondary-tabs" role="tablist" aria-label="Import method" data-panel-tabs="">
+          <button type="button" id="import-tabs-import-file-panel" role="tab" aria-controls="import-file-panel" aria-selected="true" tabindex="0" class="secondary-tab active">From a file</button>
+          <button type="button" id="import-tabs-import-text-panel" role="tab" aria-controls="import-text-panel" aria-selected="false" tabindex="-1" class="secondary-tab">Paste text</button>
+          <button type="button" id="import-tabs-import-starter-panel" role="tab" aria-controls="import-starter-panel" aria-selected="false" tabindex="-1" class="secondary-tab">Starter deck</button>
+        </div>
 
-<button type="button" id="settings-tab-data" role="tab" aria-controls="settings-data" aria-selected="false" tabindex="-1" class="secondary-tab">Data</button>
-<button type="button" id="settings-tab-sync" role="tab" aria-controls="settings-sync" aria-selected="false" tabindex="-1" class="secondary-tab">Sync</button>
-</div>
-<div id="settings-general" class="settings-grid settings-tab-panel" role="tabpanel" aria-labelledby="settings-tab-general">
-<section class="settings-section"><h3 class="settings-section-title">Appearance</h3><div class="settings-section-body"><div class="card-panel">
-            <div class="panel-header">
-              <h3>Appearance Theme</h3>
-              <p>Switch between dark, light, or system default color themes.</p>
-            </div>
-            <div class="theme-picker">
-              <button class="btn btn-theme active" data-theme-value="system">System</button>
-              <button class="btn btn-theme" data-theme-value="light">Light</button>
-              <button class="btn btn-theme" data-theme-value="dark">Dark</button>
-            </div>
-          </div></div></section>
-<details class="settings-section"><summary>Help &amp; study options</summary><div class="settings-section-body"><p>Choose a deck, reveal each answer, then tap Again or Got it. Your progress saves as you go.</p><button type="button" id="btn-header-help" class="btn btn-secondary" title="App Introduction &amp; Guide">Open the app guide</button></div></details>
-<section class="settings-section"><h3 class="settings-section-title">Study preferences</h3><div class="settings-section-body"><div class="card-panel">
-            <div class="panel-header">
-              <h3>Spaced Repetition &amp; Audio</h3>
-              <p>FSRS-5 Next-Gen Model &amp; Native Speech Pronunciation</p>
-            </div>
-
-            <div class="form-group">
-              <label for="settings-voice-lang" class="input-label">Pronunciation Language</label>
-              <select id="settings-voice-lang" class="select-input">
-                <option value="auto">Auto-Detect Language</option>
-                <option value="es-ES">Spanish (Spain - es-ES)</option>
-                <option value="es-MX">Spanish (Latin America - es-MX)</option>
-                <option value="en-US">English (US - en-US)</option>
-                <option value="en-GB">English (UK - en-GB)</option>
-                <option value="fr-FR">French (France - fr-FR)</option>
-                <option value="de-DE">German (Germany - de-DE)</option>
-                <option value="ja-JP">Japanese (Japan - ja-JP)</option>
-                <option value="it-IT">Italian (Italy - it-IT)</option>
-                <option value="ru-RU">Russian (Russia - ru-RU)</option>
-                <option value="pt-BR">Portuguese (Brazil - pt-BR)</option>
-                <option value="zh-CN">Chinese (Mandarin - zh-CN)</option>
-              </select>
-            </div>
-
-            <details class="quiet-options preference-advanced"><summary>Advanced scheduling</summary><div class="form-group">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <label for="settings-target-retention" class="input-label" style="margin-bottom: 0;">FSRS-5 Target Retention Rate</label>
-                <span id="target-retention-badge" class="badge-pill" style="font-weight: 700; color: var(--accent-color);">90%</span>
+        <!-- Universal Bulk Import Container -->
+        <div class="import-container card-panel">
+          <!-- Method 1: Dropzone Canvas First -->
+          <div id="import-file-panel" class="section-panel active" role="tabpanel" aria-labelledby="import-tabs-import-file-panel">
+            <div class="import-dropzone-canvas" id="page-import-dropzone">
+              <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <div class="dropzone-title">Drop .apkg, .csv, or .txt files here</div>
+              <div class="dropzone-subtext">or browse your computer</div>
+              <div class="file-picker-wrapper" style="margin-top: 6px;">
+                <label for="import-file" class="btn btn-secondary file-picker-btn">Choose file</label>
+                <input type="file" id="import-file" accept=".apkg,.csv,.tsv,.txt" class="hidden">
+                <span id="import-file-name" class="file-name-label">No file selected</span>
               </div>
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <input type="range" id="settings-target-retention" min="70" max="97" step="1" value="90" style="flex: 1; accent-color: var(--accent-color); cursor: pointer;">
-              </div>
-              <small class="help-text">Standard recommendation is 90%. Lower rates reduce daily review volume; higher rates improve recall accuracy.</small>
-            </div></details>
-
-            <div class="form-group">
-              <label for="settings-review-cap" class="input-label">Cards per session</label>
-              <select id="settings-review-cap" class="select-input"><option value="10">10 cards · a small daily session</option><option value="15">15 cards</option><option value="25">25 cards</option><option value="35">35 cards</option><option value="50">50 cards</option><option value="0">All ready cards</option></select>
-              <small class="help-text">A short session makes it easier to come back. You can always start another.</small>
-            </div>
-          </div></div></section></div>
-
-<div id="settings-data" class="settings-grid settings-tab-panel hidden" role="tabpanel" aria-labelledby="settings-tab-data" hidden="">
-<details class="settings-section" open=""><summary>Export &amp; restore</summary><div class="settings-section-body"><div class="card-panel">
-            <div class="panel-header">
-              <h3>Data Administration</h3>
-              <p>Export your flashcards or clear the offline database.</p>
             </div>
 
-            <div class="admin-actions-grid">
-              <button id="btn-export-csv" class="btn btn-secondary btn-full">Export All Collections to CSV</button>
-              <button id="btn-restore-backup-file" class="btn btn-secondary btn-full">Restore JSON Backup</button>
-              <input id="restore-backup-file" type="file" accept=".json,application/json" class="hidden">
-              
-            </div>
-          <details class="danger-zone"><summary>Delete local data</summary><p>This removes the cards stored in this browser.</p><button id="btn-clear-db" class="btn btn-danger btn-full">Delete All Local Data</button></details></div></div></details>
-<details class="settings-section" open=""><summary>Backups</summary><div class="settings-section-body"><div class="card-panel">
-            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
-              <div>
-                <h3>Local Database Backups</h3>
-                <p>Rolling historical snapshots stored safely in local IndexedDB storage.</p>
+            <!-- Destination Pill inside Dropzone Section -->
+            <div class="import-destination-card">
+              <div class="dest-card-header">
+                <div class="dest-card-info">
+                  <span class="dest-label-sub">Save to:</span>
+                  <div class="dest-active-hierarchy" id="import-dest-display">
+                    <svg class="dest-folder-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span id="import-target-label" class="dest-target-name">Default</span>
+                  </div>
+                </div>
+                <div class="dest-card-actions">
+                  <button type="button" id="btn-import-browse-dest" class="btn btn-secondary btn-sm">Change deck</button>
+                  <button type="button" id="btn-import-new-deck" class="btn btn-secondary btn-sm" title="Create a new collection to import into">+ New deck</button>
+                </div>
               </div>
 
-            </div>
-            <button id="btn-create-backup-now" class="btn btn-secondary btn-sm" title="Take a local snapshot right now" style="margin-bottom: 18px;">Create a snapshot</button><div id="backups-list-container" class="backups-list-container">
-              <!-- Dynamically populated -->
-            </div>
-          </div></div></details>
+              <!-- Hidden inputs to hold values seamlessly -->
+              <input type="hidden" id="import-dest-folder" value="">
+              <input type="hidden" id="import-dest-deck" value="Default">
 
-</div>
-<div id="settings-sync" class="settings-grid settings-tab-panel hidden" role="tabpanel" aria-labelledby="settings-tab-sync" hidden="">
-<section class="settings-section"><h3 class="settings-section-title">Sync across devices</h3><p class="section-description">Connect once. Your cards stay available offline.</p><div class="settings-section-body"><div class="card-panel"><p id="sync-connection-summary" class="section-description" role="status">Connect once to sync across devices.</p><div class="manual-sync-trigger hidden" id="manual-sync-container">
-              <button id="btn-force-sync" class="btn btn-secondary btn-full">
-                Sync Data Now
-              </button>
-              <p id="sync-last-time-label" class="sync-timestamp-footer">Last synced: Never</p>
-            </div><details id="sync-configuration" class="quiet-options connection-settings" open=""><summary>Connection settings</summary><div class="connection-fields"><div class="panel-header">
-              <h3>GitHub Gist Sync</h3>
-              <p>Optionally sync cards across devices using a secret GitHub Gist.</p>
-            </div><div class="form-group">
-              <label for="settings-pat" class="input-label">GitHub Personal Access Token (PAT)</label>
-              <input type="password" id="settings-pat" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Paste your GitHub token">
-              <small class="help-text">Requires <code>gist</code> scope to create or update private gists.</small>
-            </div><div class="form-group">
-              <label for="settings-gist-id" class="input-label">Gist ID</label>
-              <div class="input-with-button">
-                <input type="text" id="settings-gist-id" placeholder="Gist ID, Gist URL, or leave blank">
+              <!-- Collapsible Smart Defaults -->
+              <details class="quiet-options" style="margin-top: 12px;">
+                <summary>Advanced options</summary>
+                <div style="padding-top: 8px;">
+                  <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
+                    <input type="checkbox" id="import-use-csv-decks" checked="">
+                    <span>Auto-detect folders &amp; keep deck names included in the file</span>
+                  </label>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Method 2: Paste Text -->
+          <div id="import-text-panel" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="import-tabs-import-text-panel" hidden="">
+            <h3>Paste your cards</h3>
+            <div class="text-input-wrapper">
+              <label for="import-text" class="input-label">Paste CSV, TSV, or word pairs below:</label>
+              <textarea id="import-text" placeholder="Hablar,To speak&#10;Gracias,Thank you&#10;水|みず,Water" rows="6"></textarea>
+            </div>
+            <div class="import-actions">
+              <button id="btn-parse-csv" class="btn btn-primary btn-full">Preview cards</button>
+            </div>
+            <details class="quiet-options">
+              <summary>Supported text formats</summary>
+              <div class="import-format-guide">
+                <p>Supports 2 columns (<code>Front,Back</code>), 4 columns (<code>Front,Back,Subtext,Description</code>), and pipe notation: <code>漢字|かんじ,Chinese characters</code>.</p>
               </div>
-            </div><label class="remember-token"><input type="checkbox" id="settings-remember-token" checked=""> Remember token on this device</label><p class="help-text">On by default: stay connected when you reopen the app. Turn this off to keep the token only for this tab session.</p><div class="sync-actions-grid">
-              
-              
-              <button id="btn-save-credentials" class="btn btn-primary">Save sync settings</button>
-            </div><details class="quiet-options"><summary>Advanced connection tools</summary><div class="connection-tools"><button id="btn-validate-token" class="btn btn-secondary">Verify Token</button><button id="btn-create-gist" class="btn btn-secondary">Create Gist</button><button type="button" id="btn-disconnect-sync" class="btn btn-secondary">Disconnect</button></div><div id="sync-console-log" class="sync-log-terminal hidden"></div></details></div></details>
-            
+            </details>
+          </div>
 
-            
+          <!-- Preview Table Section (Parsed content before database save) -->
+          <div id="import-preview-section" class="import-preview-section hidden card-panel">
+            <div class="preview-header">
+              <h3>Cards Preview (<span id="preview-count">0</span>)</h3>
+              <div class="preview-actions">
+                <button id="btn-cancel-import" class="btn btn-text">Clear</button>
+                <button id="btn-confirm-import" class="btn btn-primary">Import Now</button>
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="preview-table">
+                <thead>
+                  <tr>
+                    <th>Folder</th>
+                    <th>Deck</th>
+                    <th>Front</th>
+                    <th>Back</th>
+                    <th>Subtext</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody id="preview-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
 
-            
+        <!-- Method 3: Starter Decks Shelf at the bottom -->
+        <div id="import-starter-panel" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="import-tabs-import-starter-panel" hidden="">
+          <div class="curated-shelf-section">
+            <div class="curated-shelf-title">Curated Starter Decks</div>
+            <div class="curated-shelf-grid">
+              <div class="curated-mini-card">
+                <div class="curated-mini-info">
+                  <strong>Japanese · JLPT N5 Kanji</strong>
+                  <span>104 cards with meanings, readings, and stroke order</span>
+                </div>
+                <button type="button" id="btn-load-n5-kanji" class="btn btn-primary btn-sm">Add starter deck</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            
-            
-            
+      <!-- VIEW 5: PREFERENCES (Single-Column Notion-Style Layout) -->
+      <section id="view-settings" class="app-view">
+        <div class="view-header">
+          <div class="view-header-content">
+            <h2>Preferences</h2>
+            <p>Your study preferences, backups, and cloud connection.</p>
+          </div>
+        </div>
 
-            
+        <div id="settings-tabs" class="secondary-tabs" role="tablist" aria-label="Settings">
+          <button type="button" id="settings-tab-general" role="tab" aria-controls="settings-general" aria-selected="true" tabindex="0" class="secondary-tab active">Preferences</button>
+          <button type="button" id="settings-tab-data" role="tab" aria-controls="settings-data" aria-selected="false" tabindex="-1" class="secondary-tab">Data</button>
+          <button type="button" id="settings-tab-sync" role="tab" aria-controls="settings-sync" aria-selected="false" tabindex="-1" class="secondary-tab">Sync</button>
+        </div>
 
-            
-          </div></div></section>
-</div>
+        <div class="preferences-container">
+          <!-- TAB 1: STUDY & APPEARANCE PREFERENCES -->
+          <div id="settings-general" class="settings-grid settings-tab-panel" role="tabpanel" aria-labelledby="settings-tab-general">
+            <!-- Section 1: Study & Spaced Repetition (Learner Controls First!) -->
+            <div class="pref-section">
+              <h3 class="pref-section-title">Study &amp; Spaced Repetition</h3>
+              <p class="pref-section-desc">Tune your daily workload and memory intervals.</p>
+
+              <!-- Daily Review Cap -->
+              <div class="form-group">
+                <label class="input-label" for="settings-review-cap">Daily Review Cap</label>
+                <div class="segmented-control" id="segmented-review-cap">
+                  <button type="button" class="segmented-btn active" data-cap="0">Unlimited</button>
+                  <button type="button" class="segmented-btn" data-cap="50">50 cards</button>
+                  <button type="button" class="segmented-btn" data-cap="100">100 cards</button>
+                  <button type="button" class="segmented-btn" data-cap="custom">Custom</button>
+                </div>
+                <select id="settings-review-cap" class="sr-only">
+                  <option value="10">10 cards</option>
+                  <option value="15">15 cards</option>
+                  <option value="25">25 cards</option>
+                  <option value="35">35 cards</option>
+                  <option value="50">50 cards</option>
+                  <option value="100">100 cards</option>
+                  <option value="0" selected="">Unlimited (All ready cards)</option>
+                </select>
+                <small class="help-text">A manageable cap keeps study streaks sustainable without burnout.</small>
+              </div>
+
+              <!-- Target Retention Slider with Live Workload Preview -->
+              <div class="form-group" style="margin-top: 20px;">
+                <div class="slider-preview-row">
+                  <label for="settings-target-retention" class="input-label" style="margin-bottom: 0;">Target Retention</label>
+                  <span id="target-retention-badge" class="badge-pill" style="font-weight: 700; color: var(--accent-primary);">90% Recommended</span>
+                </div>
+                <input type="range" id="settings-target-retention" min="70" max="97" step="1" value="90" style="width: 100%; accent-color: var(--accent-primary); cursor: pointer;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                  <small class="help-text">FSRS target memory recall probability.</small>
+                  <span id="retention-workload-preview" class="slider-val-badge">~15 min/day</span>
+                </div>
+              </div>
+
+              <!-- Audio Pronunciation -->
+              <div class="form-group" style="margin-top: 20px;">
+                <label for="settings-voice-lang" class="input-label">Audio Pronunciation</label>
+                <select id="settings-voice-lang" class="select-input">
+                  <option value="auto">Auto-Detect Language</option>
+                  <option value="es-ES">Spanish (es-ES)</option>
+                  <option value="ja-JP">Japanese (ja-JP)</option>
+                  <option value="en-US">English (en-US)</option>
+                  <option value="en-GB">English (en-GB)</option>
+                  <option value="fr-FR">French (fr-FR)</option>
+                  <option value="de-DE">German (de-DE)</option>
+                  <option value="zh-CN">Chinese (zh-CN)</option>
+                  <option value="it-IT">Italian (it-IT)</option>
+                  <option value="pt-BR">Portuguese (pt-BR)</option>
+                  <option value="ru-RU">Russian (ru-RU)</option>
+                </select>
+                <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer;">
+                  <input type="checkbox" id="settings-autoplay-audio">
+                  <span>Auto-play pronunciation on card flip</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Section 2: Appearance -->
+            <div class="pref-section">
+              <h3 class="pref-section-title">Appearance</h3>
+              <p class="pref-section-desc">Warm stationery palette and comfortable reading typography.</p>
+
+              <div class="form-group">
+                <label class="input-label">Theme</label>
+                <div class="theme-picker">
+                  <button class="btn btn-theme" data-theme-value="light">Light Paper</button>
+                  <button class="btn btn-theme" data-theme-value="dark">Dark Slate</button>
+                  <button class="btn btn-theme active" data-theme-value="system">System</button>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 18px;">
+                <label class="input-label">Card Font Size</label>
+                <div class="segmented-control" id="segmented-font-size">
+                  <button type="button" class="segmented-btn" data-size="compact">Compact</button>
+                  <button type="button" class="segmented-btn active" data-size="comfortable">Comfortable</button>
+                  <button type="button" class="segmented-btn" data-size="large">Large</button>
+                </div>
+              </div>
+
+              <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+                <button type="button" id="btn-header-help" class="btn btn-secondary btn-sm">Open the app guide</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: DATA ADMINISTRATION -->
+          <div id="settings-data" class="settings-grid settings-tab-panel hidden" role="tabpanel" aria-labelledby="settings-tab-data" hidden="">
+            <div class="pref-section">
+              <h3 class="pref-section-title">Export &amp; Restore</h3>
+              <p class="pref-section-desc">Back up your cards or migrate to other spaced repetition software.</p>
+
+              <div class="admin-actions-grid" style="display: flex; flex-direction: column; gap: 10px;">
+                <button id="btn-export-csv" class="btn btn-secondary btn-full">Export All Collections to CSV</button>
+                <button id="btn-restore-backup-file" class="btn btn-secondary btn-full">Restore JSON Backup</button>
+                <input id="restore-backup-file" type="file" accept=".json,application/json" class="hidden">
+              </div>
+
+              <details class="danger-zone" style="margin-top: 24px;">
+                <summary>Delete local data</summary>
+                <p>This removes all cards and study logs stored in this browser.</p>
+                <button id="btn-clear-db" class="btn btn-danger btn-full">Delete All Local Data</button>
+              </details>
+            </div>
+
+            <div class="pref-section">
+              <div class="panel-header" style="display: flex; justify-content: space-between; align-items: baseline;">
+                <div>
+                  <h3 class="pref-section-title">Local Snapshots</h3>
+                  <p class="pref-section-desc">Automatic rolling snapshots saved in IndexedDB.</p>
+                </div>
+                <button id="btn-create-backup-now" class="btn btn-secondary btn-sm" title="Take a local snapshot right now">Create snapshot</button>
+              </div>
+              <div id="backups-list-container" class="backups-list-container"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: CLOUD SYNC (Progressive Disclosure) -->
+          <div id="settings-sync" class="settings-grid settings-tab-panel hidden" role="tabpanel" aria-labelledby="settings-tab-sync" hidden="">
+            <div class="pref-section">
+              <h3 class="pref-section-title">Cloud Sync</h3>
+              <p class="pref-section-desc">Sync your cards and progress across devices using GitHub Gist.</p>
+
+              <!-- Calm Status Card -->
+              <div class="sync-status-card">
+                <div class="sync-status-info">
+                  <span class="status-indicator-dot" id="sync-card-dot">●</span>
+                  <div class="sync-status-text">
+                    <strong>GitHub Gist Sync</strong>
+                    <span id="sync-card-state-text">Ready to connect</span>
+                  </div>
+                </div>
+                <div class="manual-sync-trigger" id="manual-sync-container">
+                  <button id="btn-force-sync" class="btn btn-primary btn-sm">Sync Now</button>
+                </div>
+              </div>
+              <p id="sync-last-time-label" class="sync-timestamp-footer" style="margin-bottom: 16px;">Last synced: Never</p>
+              <p id="sync-connection-summary" class="section-description" role="status">Connect once to sync across devices seamlessly.</p>
+
+              <!-- Expandable Accordion for PAT & Gist Credentials -->
+              <details id="sync-configuration" class="quiet-options credentials-accordion" style="margin-top: 20px;">
+                <summary>Configure Sync Credentials ▾</summary>
+                <div class="connection-fields" style="padding-top: 14px;">
+                  <div class="form-group">
+                    <label for="settings-pat" class="input-label">GitHub Personal Access Token (PAT)</label>
+                    <input type="password" id="settings-pat" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Paste your GitHub token">
+                    <small class="help-text">Requires <code>gist</code> scope to create or update private gists.</small>
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-gist-id" class="input-label">Gist ID</label>
+                    <input type="text" id="settings-gist-id" placeholder="Gist ID, Gist URL, or leave blank to create new">
+                  </div>
+                  <label class="remember-token" style="display: flex; align-items: center; gap: 8px; margin: 12px 0;">
+                    <input type="checkbox" id="settings-remember-token" checked="">
+                    <span>Remember token on this device</span>
+                  </label>
+                  <div class="sync-actions-grid" style="margin-top: 14px;">
+                    <button id="btn-save-credentials" class="btn btn-primary">Save sync settings</button>
+                  </div>
+                  <details class="quiet-options" style="margin-top: 14px;">
+                    <summary>Advanced connection tools</summary>
+                    <div class="connection-tools" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                      <button id="btn-validate-token" class="btn btn-secondary btn-sm">Verify Token</button>
+                      <button id="btn-create-gist" class="btn btn-secondary btn-sm">Create Gist</button>
+                      <button type="button" id="btn-disconnect-sync" class="btn btn-secondary btn-sm">Disconnect</button>
+                    </div>
+                    <div id="sync-console-log" class="sync-log-terminal hidden"></div>
+                  </details>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+
         <div class="app-version-footer">
           <p>anamnesis · A little, every day.</p>
         </div>
@@ -939,40 +1152,83 @@ Gracias,Thank you,greeting,Common polite phrase
 
     </main>
 
-    <!-- Bottom Navigation Bar / Desktop Sidebar -->
-    <nav class="app-nav" aria-label="Main navigation">
-      <!-- Desktop Sidebar Brand Header -->
+    <!-- Unified Add Cards / Import Modal Dialog (Triggered from + Add Cards in sidebar) -->
+    <div id="add-cards-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="add-cards-modal-title">
+      <div class="modal-content card-panel add-cards-modal-content">
+        <div class="add-cards-modal-header">
+          <div class="modal-tabs-pill-group" role="tablist">
+            <button type="button" id="modal-tab-quick-add" class="modal-tab-btn active" role="tab" aria-selected="true">Quick Add</button>
+            <button type="button" id="modal-tab-import-file" class="modal-tab-btn" role="tab" aria-selected="false">Import &amp; Starters</button>
+          </div>
+          <button type="button" id="btn-close-add-modal" class="btn-text modal-close-btn" title="Close" aria-label="Close dialog">✕</button>
+        </div>
 
-      <button class="nav-item active" data-view="view-review">
-        <svg class="nav-icon-svg" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-        <span class="nav-label">Today</span>
-        <span class="nav-badge hidden" id="nav-due-badge">0</span>
-      </button>
-      <button class="nav-item" data-view="view-decks">
-        <svg class="nav-icon-svg" viewBox="0 0 24 24">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <span class="nav-label">Cards</span>
-      </button>
+        <!-- Panel 1: Quick Add -->
+        <div id="modal-quick-add-panel" class="modal-tab-panel">
+          <h3 id="add-cards-modal-title" class="sr-only">Add Flashcard</h3>
+          <div class="form-group">
+            <label for="modal-quick-front" class="input-label">Question</label>
+            <textarea id="modal-quick-front" placeholder="What do you want to remember?" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="modal-quick-back" class="input-label">Answer</label>
+            <textarea id="modal-quick-back" placeholder="The answer, in your own words." rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="modal-quick-deck" class="input-label">Deck</label>
+            <input type="text" id="modal-quick-deck" placeholder="e.g. Japanese" value="Default" list="deck-suggestions">
+          </div>
+          <details class="quiet-options">
+            <summary>Add a hint or notes</summary>
+            <div class="optional-fields">
+              <div class="form-group">
+                <label for="modal-quick-sub" class="input-label">Hint / Sub-text</label>
+                <input type="text" id="modal-quick-sub" placeholder="e.g. かんじ or phonetic pronunciation">
+              </div>
+              <div class="form-group">
+                <label for="modal-quick-description" class="input-label">Notes</label>
+                <input type="text" id="modal-quick-description" placeholder="e.g. Example sentence or explanation">
+              </div>
+            </div>
+          </details>
+          <div class="modal-buttons" style="margin-top: 16px;">
+            <button type="button" id="btn-modal-save-card" class="btn btn-primary" style="width: 100%; justify-content: center;">Save Flashcard</button>
+          </div>
+        </div>
 
-      <button class="nav-item" data-view="view-analytics"><svg class="nav-icon-svg" viewBox="0 0 24 24"><path d="M4 19h16M6 15v-4m6 4V5m6 10V8"></path></svg><span class="nav-label">Progress</span></button><button class="nav-item" data-view="view-settings">
-        <svg class="nav-icon-svg" viewBox="0 0 24 24">
-          <line x1="4" y1="21" x2="4" y2="14"></line>
-          <line x1="4" y1="10" x2="4" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="12"></line>
-          <line x1="12" y1="8" x2="12" y2="3"></line>
-          <line x1="20" y1="21" x2="20" y2="16"></line>
-          <line x1="20" y1="12" x2="20" y2="3"></line>
-          <line x1="1" y1="14" x2="7" y2="14"></line>
-          <line x1="9" y1="8" x2="15" y2="8"></line>
-          <line x1="17" y1="16" x2="23" y2="16"></line>
-        </svg>
-        <span class="nav-label">Settings</span>
-      </button>
-    </nav>
+        <!-- Panel 2: Import & Starters -->
+        <div id="modal-import-panel" class="modal-tab-panel hidden">
+          <div id="modal-dropzone" class="import-dropzone-canvas">
+            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <div class="dropzone-title">Drop .apkg, .csv, or .txt files here</div>
+            <div class="dropzone-subtext">or click to browse your computer</div>
+            <div class="dropzone-dest-pill" id="modal-dropzone-dest">
+              <span>Save to:</span>
+              <select id="modal-import-dest-select" class="dropzone-select">
+                <option value="Default">Default Deck</option>
+              </select>
+            </div>
+            <input type="file" id="modal-file-input" accept=".apkg,.csv,.tsv,.txt" class="hidden">
+          </div>
+
+          <!-- Starter Shelf -->
+          <div class="curated-shelf-section">
+            <div class="curated-shelf-title">Curated Starter Decks</div>
+            <div class="curated-mini-card">
+              <div class="curated-mini-info">
+                <strong>Japanese · JLPT N5 Kanji</strong>
+                <span>104 cards with readings, meanings, and examples</span>
+              </div>
+              <button type="button" id="btn-modal-load-n5-kanji" class="btn btn-secondary btn-sm">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Confirmation Modals / Notifications (Placed inside app-container for layout fit) -->
     <div id="modal-container" class="modal-overlay hidden">

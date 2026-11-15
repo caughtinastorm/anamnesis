@@ -366,12 +366,29 @@ export function setSyncStateIndicator(state_) {
     const labels = { synced: "Synced", syncing: "Syncing...", failed: "Sync Failed", offline: "Offline · saved here" };
     dom.syncLabelText.textContent = labels[state_] || "On this device";
   }
+
+  // Update sidebar footer status pill and status card
+  const sidebarDot = document.getElementById("sidebar-sync-dot");
+  const sidebarText = document.getElementById("sidebar-sync-status");
+  const syncCardDot = document.getElementById("sync-card-dot");
+
+  const dotClass = state_ === "synced" ? "synced" : (state_ === "syncing" ? "syncing" : (state_ === "failed" ? "failed" : ""));
+  if (sidebarDot) {
+    sidebarDot.className = `status-indicator-dot ${dotClass}`;
+  }
+  if (syncCardDot) {
+    syncCardDot.className = `status-indicator-dot ${dotClass}`;
+  }
+  if (sidebarText) {
+    const labels = { synced: "Synced", syncing: "Syncing...", failed: "Sync Error", offline: "Offline" };
+    sidebarText.textContent = labels[state_] || "On this device";
+  }
 }
 
 function updateSyncUIState() {
   const { pat, gistId } = settingsState.syncCredentials;
   const summary = document.getElementById('sync-connection-summary');
-  if (summary) summary.textContent = pat && gistId ? 'Connected. Your changes sync in the background.' : 'Connect GitHub to sync cards across devices.';
+  if (summary) summary.textContent = pat && gistId ? 'Connected · GitHub Gist' : 'Connect GitHub to sync cards across devices.';
   if (pat && gistId) {
     dom.manualSyncContainer?.classList.remove("hidden");
     const lastSync = sync.getLastSyncTime();

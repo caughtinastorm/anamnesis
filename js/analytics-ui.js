@@ -104,6 +104,27 @@ export function initAnalyticsUI() {
 
   // GUI Deck Browser button
   const btnDeckPicker = document.getElementById("btn-analytics-deck-picker");
+  const btnInsightsDeck = document.getElementById("btn-insights-deck-picker");
+  btnInsightsDeck?.addEventListener("click", () => {
+    if (btnDeckPicker) btnDeckPicker.click();
+  });
+
+  const btnInsightsTime = document.getElementById("btn-insights-time-picker");
+  const timeLabel = document.getElementById("insights-time-filter-label");
+  const horizons = [
+    { days: 30, label: "Last 30 Days" },
+    { days: 90, label: "Last 90 Days" },
+    { days: null, label: "All Time" },
+    { days: 7, label: "Last 7 Days" }
+  ];
+  let currentHorizonIdx = 0;
+  btnInsightsTime?.addEventListener("click", () => {
+    currentHorizonIdx = (currentHorizonIdx + 1) % horizons.length;
+    activeTimeHorizon = horizons[currentHorizonIdx].days;
+    if (timeLabel) timeLabel.textContent = horizons[currentHorizonIdx].label;
+    renderAnalyticsView();
+  });
+
   if (btnDeckPicker) {
     btnDeckPicker.addEventListener("click", () => {
       let initFolder, initDeck;
@@ -244,6 +265,8 @@ export async function renderAnalyticsView(forceRefresh = false) {
 
     // Render Sub-Components
     renderKPICards(deckAnalysis.summary, targetRetention, cardFriction.length);
+    renderStudyForecast(cards);
+    renderTrickyCardsList(cardFriction);
     renderActiveAnalytics();
   } catch (err) {
     console.error("Failed to render analytics view:", err);
@@ -302,11 +325,12 @@ function populateAnalyticsDeckDropdown(cards = []) {
 }
 
 /**
- * Render High-Level KPI Summary Cards
+ * Render High-Level KPI Summary Cards with Humanized Microcopy
  */
 function renderKPICards(summary, targetRetention, leechCount = 0) {
   const retEl = document.getElementById("analytics-kpi-retention");
   const retCiEl = document.getElementById("analytics-kpi-retention-ci");
+  const retSubEl = document.getElementById("analytics-kpi-retention-sub");
   const calEl = document.getElementById("analytics-kpi-cal-delta");
   const calStatusEl = document.getElementById("analytics-kpi-cal-status");
   const stabEl = document.getElementById("analytics-kpi-velocity");
@@ -316,17 +340,21 @@ function renderKPICards(summary, targetRetention, leechCount = 0) {
 
   if (!summary) return;
 
-  // 1. Empirical Retention & Wilson CI
+  // 1. Recall Rate (humanized from Empirical Retention)
   if (retEl) {
     if (summary.totalReviews === 0) {
-      retEl.textContent = "—";
+      retEl.textContent = "Unlock after 1st session";
+      retEl.style.fontSize = "18px";
+      if (retSubEl) retSubEl.textContent = "Complete your first session to unlock";
     } else {
       retEl.textContent = `${(summary.empiricalRetention * 100).toFixed(1)}%`;
+      retEl.style.fontSize = "";
+      if (retSubEl) retSubEl.textContent = "True observed recall across reviews";
     }
   }
   if (retCiEl) {
     if (summary.totalReviews === 0) {
-      retCiEl.textContent = "No reviews yet";
+      retCiEl.textContent = "New learner";
       retCiEl.className = "kpi-badge neutral";
     } else {
       const margin = (summary.wilsonCI.margin * 100).toFixed(1);
@@ -335,54 +363,161 @@ function renderKPICards(summary, targetRetention, leechCount = 0) {
     }
   }
 
-  // 2. Model Calibration Delta
-  if (calEl && calStatusEl) {
+  // 2. Target Goal (humanized from Target Calibration)
+  if (calEl) {
+    calEl.textContent = `${Math.round(targetRetention * 100)}%`;
+  }
+  if (calStatusEl) {
     if (summary.totalReviews === 0) {
-      calEl.textContent = `Target: ${(targetRetention * 100).toFixed(0)}%`;
-      calStatusEl.textContent = "Uncalibrated";
+      calStatusEl.textContent = "Recommended";
       calStatusEl.className = "kpi-badge neutral";
     } else {
       const delta = summary.calibrationDelta;
-      const deltaPct = (delta * 100).toFixed(1);
-      const sign = delta >= 0 ? "+" : "";
-      calEl.textContent = `${sign}${deltaPct}% vs Target`;
       if (Math.abs(delta) <= 0.04) {
-        calStatusEl.textContent = "🎯 Well Calibrated";
+        calStatusEl.textContent = "🎯 On Track";
         calStatusEl.className = "kpi-badge success";
       } else if (delta < -0.04) {
-        calStatusEl.textContent = "⚠️ Under-Performing";
+        calStatusEl.textContent = "⚠️ Catching Up";
         calStatusEl.className = "kpi-badge danger";
       } else {
-        calStatusEl.textContent = "📈 Over-Retention";
+        calStatusEl.textContent = "📈 Ahead";
         calStatusEl.className = "kpi-badge warning";
       }
     }
   }
 
-  // 3. Stability Velocity (Memory half-life expansion)
+  // 3. Memory Strength (humanized from Stability Gain)
   if (stabEl && stabSubEl) {
     if (summary.totalReviews === 0) {
-      stabEl.textContent = "0.0d";
-      stabSubEl.textContent = "Awaiting review history";
+      stabEl.textContent = "0.0 days";
+      stabSubEl.textContent = "0.0 days average interval";
     } else {
-      stabEl.textContent = `+${summary.stabilityVelocity.toFixed(1)}d`;
-      stabSubEl.textContent = `Half-life gain / review • ${summary.efficiencyGrade} (${summary.efficiencyScore} pts)`;
+      const days = summary.avgStability ? summary.avgStability.toFixed(1) : summary.stabilityVelocity.toFixed(1);
+      stabEl.textContent = `${days} days`;
+      stabSubEl.textContent = `Average memory interval • ${summary.efficiencyGrade || 'Healthy'}`;
     }
   }
 
-  // 4. Memory Traps / Leech Radar count
+  // 4. Tricky Cards (humanized from Leech Radar)
   if (leechEl && leechSubEl) {
-    leechEl.textContent = leechCount;
+    leechEl.textContent = String(leechCount);
     if (leechCount === 0) {
-      leechSubEl.textContent = "Clean memory stream 🎉";
+      leechSubEl.textContent = "0 leeches · All clear";
       leechEl.style.color = "var(--text-primary)";
     } else if (leechCount <= 3) {
-      leechSubEl.textContent = "Minor friction detected";
-      leechEl.style.color = "#f59e0b";
+      leechSubEl.textContent = `${leechCount} ${leechCount === 1 ? 'card' : 'cards'} needing practice`;
+      leechEl.style.color = "var(--status-terracotta)";
     } else {
-      leechSubEl.textContent = "Action recommended";
-      leechEl.style.color = "#ef4444";
+      leechSubEl.textContent = `${leechCount} cards need attention`;
+      leechEl.style.color = "var(--status-terracotta)";
     }
+  }
+}
+
+/**
+ * Render 7-Day Study Forecast Bar Chart
+ */
+export function renderStudyForecast(cards = []) {
+  const container = document.getElementById("insights-forecast-bars");
+  const totalCountEl = document.getElementById("forecast-total-7d");
+  if (!container) return;
+
+  const validCards = (cards || []).filter(c => !c.deleted);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+  const dayBuckets = [0, 0, 0, 0, 0, 0, 0];
+  const dayNames = [];
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfToday + i * ONE_DAY_MS);
+    const dayLabel = i === 0 ? "Today" : (i === 1 ? "Tomorrow" : d.toLocaleDateString(undefined, { weekday: 'short' }));
+    dayNames.push(dayLabel);
+  }
+
+  let total7d = 0;
+  for (const card of validCards) {
+    if (!card.fsrs_stats || card.fsrs_stats.state === 0) {
+      // New card
+      dayBuckets[0]++;
+      total7d++;
+    } else if (card.fsrs_stats?.next_review) {
+      const nextTime = card.fsrs_stats.next_review;
+      if (nextTime <= startOfToday + ONE_DAY_MS) {
+        dayBuckets[0]++;
+        total7d++;
+      } else {
+        const diffDays = Math.floor((nextTime - startOfToday) / ONE_DAY_MS);
+        if (diffDays >= 1 && diffDays < 7) {
+          dayBuckets[diffDays]++;
+          total7d++;
+        }
+      }
+    }
+  }
+
+  if (totalCountEl) totalCountEl.textContent = `${total7d} ${total7d === 1 ? 'card' : 'cards'} scheduled`;
+
+  const maxVal = Math.max(...dayBuckets, 1);
+  container.replaceChildren();
+
+  for (let i = 0; i < 7; i++) {
+    const count = dayBuckets[i];
+    const heightPct = Math.max(6, Math.round((count / maxVal) * 88));
+
+    const col = document.createElement("div");
+    col.className = "forecast-col";
+    col.innerHTML = `
+      <span class="forecast-count">${count}</span>
+      <div class="forecast-bar-wrap" title="${count} cards due ${dayNames[i]}">
+        <div class="forecast-bar-fill ${i === 0 ? 'today-bar' : ''}" style="height: ${heightPct}%;"></div>
+      </div>
+      <span class="forecast-day-label">${dayNames[i]}</span>
+    `;
+    container.appendChild(col);
+  }
+}
+
+/**
+ * Render Tricky Cards List with 1-Click Practice Drill
+ */
+export function renderTrickyCardsList(frictions = []) {
+  const container = document.getElementById("insights-tricky-list");
+  if (!container) return;
+
+  const leeches = (frictions || []).filter(f => f.type === "leech" || (f.card?.fsrs_stats?.lapses || 0) >= 2);
+  if (!leeches.length) {
+    container.innerHTML = `
+      <div class="simple-list-empty" style="padding: 20px;">
+        <p style="margin: 0; color: var(--text-secondary);">All clear! No tricky cards detected in your recent reviews.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.replaceChildren();
+  for (const item of leeches.slice(0, 5)) {
+    const card = item.card;
+    const row = document.createElement("div");
+    row.className = "tricky-card-item";
+    row.innerHTML = `
+      <div>
+        <div class="tricky-card-front">${escapeHTML(card.front)}</div>
+        <div class="tricky-card-meta">${escapeHTML(card.deck || 'Default')} · ${card.fsrs_stats?.lapses || 0} lapses</div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm btn-practice-tricky">
+        Practice
+      </button>
+    `;
+
+    row.querySelector(".btn-practice-tricky")?.addEventListener("click", async () => {
+      const { startStudySession } = await import("./study.js");
+      switchView("view-review");
+      startStudySession(true, [card], "Tricky Card Practice", false);
+    });
+
+    container.appendChild(row);
   }
 }
 

@@ -108,9 +108,10 @@ await test('real segmented tab listener changes visibility and accessible select
   assert.ok(document.getElementById('tab-collections').classList.contains('hidden'));
 });
 
-await test('minimal navigation has four task destinations and Today has no administration controls', async () => {
+await test('minimal navigation has core pillars and Today has no administration controls', async () => {
   await seed();
-  assert.deepEqual([...document.querySelectorAll('.app-nav .nav-label')].map(el => el.textContent), ['Today', 'Cards', 'Progress', 'Settings']);
+  assert.deepEqual([...document.querySelectorAll('.app-nav .nav-label')].map(el => el.textContent), ['Today', 'Library', 'Insights']);
+  assert.ok(document.querySelector('.app-nav [data-view="view-settings"]'));
   assert.ok(!document.querySelector('#subview-dashboard .stats-grid'));
   assert.ok(!document.querySelector('#subview-dashboard [id*="export"]'));
   assert.ok(!document.querySelector('#subview-dashboard [id*="fsrs"]'));
