@@ -179,13 +179,12 @@ export function refreshImport() {
   populateImportDestinationSuggestions();
 }
 
-async function handleFileSelect(e) {
-  const file = e.target.files[0];
+export async function processImportFile(file) {
   if (!file) {
     if (dom.importFileName) dom.importFileName.textContent = "No file chosen";
-    return;
+    return false;
   }
-  if (file.size > 100 * 1024 * 1024) { showToast("File exceeds the 100 MB limit", "error"); return; }
+  if (file.size > 100 * 1024 * 1024) { showToast("File exceeds the 100 MB limit", "error"); return false; }
   if (dom.importFileName) dom.importFileName.textContent = file.name;
 
   if (file.name.toLowerCase().endsWith(".apkg")) {
@@ -195,24 +194,36 @@ async function handleFileSelect(e) {
       importState.tempParsedCards = await importAnkiPackage(buf);
       if (!importState.tempParsedCards.length) {
         showToast("No cards found in Anki package", "error");
-        return;
+        return false;
       }
       renderImportPreview(importState.tempParsedCards);
       showToast(`Parsed ${importState.tempParsedCards.length} cards from Anki deck!`, "success");
+      return true;
     } catch (err) {
       console.error(err);
       showToast(`Anki parse error: ${err.message}`, "error");
+      return false;
     }
   } else {
-    const reader = new FileReader();
-    reader.onload = evt => {
-      if (dom.importText) dom.importText.value = evt.target.result;
-      document.dispatchEvent(new CustomEvent('app:select-section', { detail: { barId: 'import-tabs', panelId: 'import-text-panel' } }));
-      showToast("File loaded. Check the text, then preview your cards.", "info");
-    };
-    reader.onerror = () => showToast("Failed to read file", "error");
-    reader.readAsText(file);
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = evt => {
+        if (dom.importText) dom.importText.value = evt.target.result;
+        document.dispatchEvent(new CustomEvent('app:select-section', { detail: { barId: 'import-tabs', panelId: 'import-text-panel' } }));
+        showToast("File loaded. Check the text, then preview your cards.", "info");
+        resolve(true);
+      };
+      reader.onerror = () => {
+        showToast("Failed to read file", "error");
+        resolve(false);
+      };
+      reader.readAsText(file);
+    });
   }
+}
+
+async function handleFileSelect(e) {
+  await processImportFile(e.target.files[0]);
 }
 
 function handleCSVParseClick() {

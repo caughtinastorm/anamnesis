@@ -110,42 +110,17 @@
    DECKS — WORKSPACE HIERARCHY
    -------------------------------------------------------------------------- */
 
-#view-decks > .view-header {
-  display: none;
-}
-
-#view-decks > .decks-nav-tabs {
-  margin: 0 auto 0;
-}
-
 #view-decks > .deck-tab-panel {
   width: 100%;
 }
 
-@media (min-width: 769px) {
-  #view-decks > .decks-nav-tabs {
-    width: min(760px, 100%);
-  }
-
-  #view-decks > .deck-tab-panel {
-    max-width: 1180px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  #view-decks > #tab-collections {
-    max-width: 1280px;
-  }
-}
-
-/* Tabs are navigation, not content. Give them enough area to scan quickly,
-   but don't let them dominate the workspace. */
+/* Tabs are navigation, not content. */
 .decks-nav-tabs {
   border-radius: 12px;
 }
 
 .btn-deck-tab {
-  min-height: 40px;
+  min-height: 36px;
   border-radius: 8px;
 }
 
@@ -205,9 +180,8 @@
     height: 36px;
   }
 
-  /* Don't repeat a destination title on high-frequency workspaces. */
-  #view-review > #subview-dashboard > .view-header,
-  #view-decks > .view-header {
+  /* Don't repeat a destination title on Today. */
+  #view-review > #subview-dashboard > .view-header {
     display: none;
   }
 
@@ -320,23 +294,14 @@
   }
 
   /* DECKS */
-  #view-decks > .decks-nav-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    margin: 0;
-    padding: 4px;
-    gap: 3px;
-    border-radius: 12px;
-  }
-
   #view-decks > .decks-nav-tabs .btn-deck-tab {
     min-width: 0;
-    min-height: 42px;
-    padding: 8px 5px;
-    gap: 4px;
-    font-size: 0.7rem;
+    min-height: 36px;
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 12px;
     line-height: 1.1;
+    justify-content: center;
     text-align: center;
   }
 

@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light"><head>
+<html lang="en" data-theme="light">
+
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>anamnesis — A little, every day.</title>
+  <title>Koto — A little, every day.</title>
 
   <!-- Cybersecurity Hardening: Strict Content Security Policy -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
 
   <!-- PWA Meta Tags -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -25,6 +28,7 @@
   <!-- Styling -->
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="simple-ui">
   <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -34,14 +38,22 @@
     <!-- App Sidebar Navigation: 3 Core Pillars + Add Cards + Status Pill -->
     <nav class="app-nav" aria-label="Main navigation">
       <div class="sidebar-brand-wrapper">
-        <button type="button" id="sidebar-logo-home" class="sidebar-brand-btn" aria-label="anamnesis home">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="7" width="14" height="15" rx="3"></rect><path d="M8 3h8a3 3 0 0 1 3 3M5 11h14"></path></svg>
-          <span>anamnesis<span class="brand-period">.</span></span>
+        <button type="button" id="sidebar-logo-home" class="sidebar-brand-btn" aria-label="Koto home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round">
+              <path d="M 16.9 6.3 A 7.6 7.6 0 1 0 19.5 11.2"></path>
+            </svg>
+          </span>
+          <span>koto<span class="brand-period">.</span></span>
         </button>
       </div>
 
-      <button type="button" id="btn-sidebar-add-cards" class="btn-sidebar-add" data-open-add="" title="Add card or import">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <button type="button" id="btn-sidebar-add-cards" class="btn-sidebar-add" data-open-add=""
+        title="Add card or import">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
         <span>Add Cards</span>
       </button>
 
@@ -70,25 +82,52 @@
           </svg>
           <span class="nav-label">Insights</span>
         </button>
+
+        <button class="nav-item" data-view="view-kanji" id="nav-item-kanji">
+          <span class="nav-kanji-glyph" aria-hidden="true">字</span>
+          <span class="nav-kanji-label">Kanji Lab</span>
+        </button>
+
+        <button class="nav-item" data-view="view-roadmap" id="nav-item-roadmap">
+          <svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <circle cx="6" cy="18" r="2"></circle>
+            <circle cx="18" cy="6" r="2"></circle>
+            <path d="M8 18h4a4 4 0 0 0 4-4v-4a2 2 0 0 1 2-2"></path>
+          </svg>
+          <span class="nav-roadmap-label">Roadmap</span>
+        </button>
       </div>
 
       <div class="sidebar-footer">
-        <button class="nav-item nav-footer-pill" data-view="view-settings" id="nav-settings-status-pill" title="Open sync & preferences">
-          <span class="status-indicator-dot synced" id="sidebar-sync-dot">●</span>
-          <span class="nav-footer-text" id="sidebar-sync-status">Synced</span> · <span class="nav-footer-label">Preferences</span>
+        <button class="nav-item nav-footer-pill" data-view="view-settings" id="nav-settings-status-pill"
+          title="Open sync &amp; preferences">
+          <span class="nav-footer-left">
+            <span class="status-indicator-dot synced" id="sidebar-sync-dot" aria-hidden="true"></span>
+            <span class="nav-footer-label">Preferences</span>
+          </span>
+          <span class="nav-footer-text" id="sidebar-sync-status">Local</span>
         </button>
       </div>
     </nav>
 
     <!-- App Header: Hidden on desktop, brand & sync anchor on mobile -->
     <header class="app-header">
-      <button type="button" id="header-logo-home" class="simple-brand" aria-label="anamnesis home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="7" width="14" height="15" rx="3"></rect><path d="M8 3h8a3 3 0 0 1 3 3M5 11h14"></path></svg><span>anamnesis<span class="brand-period">.</span></span></button>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <button type="button" class="header-sync" id="header-sync-status" title="Open sync settings">
-          <svg class="sync-icon-svg" viewBox="0 0 24 24">
-            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
+      <button type="button" id="header-logo-home" class="simple-brand" aria-label="Koto home"><span class="brand-mark" aria-hidden="true"><svg
+            viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round">
+            <path d="M 16.9 6.3 A 7.6 7.6 0 1 0 19.5 11.2"></path>
+          </svg></span><span>koto<span class="brand-period">.</span></span></button>
+      <div class="mobile-header-actions">
+        <button type="button" class="mobile-icon-btn" id="btn-mobile-add-cards" data-open-add="" aria-label="Add card" title="Add card">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button type="button" class="header-sync" id="header-sync-status" aria-label="Preferences and sync" title="Open preferences &amp; sync">
+          <span class="status-indicator-dot synced" id="mobile-sync-dot" aria-hidden="true"></span>
+          <svg class="sync-icon-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span class="sync-label" id="sync-label-text">On this device</span>
+          <span class="sync-label sr-only" id="sync-label-text">On this device</span>
         </button>
       </div>
     </header>
@@ -114,10 +153,14 @@
               <div class="card-top-bar">
                 <!-- Deck Switcher Pill (Notion-style) -->
                 <div class="deck-pill-wrapper">
-                  <button type="button" id="btn-hero-deck-pill" class="deck-switcher-pill" aria-haspopup="listbox" aria-expanded="false" title="Switch deck">
+                  <button type="button" id="btn-hero-deck-pill" class="deck-switcher-pill" aria-haspopup="listbox"
+                    aria-expanded="false" title="Switch deck">
                     <span class="deck-pill-icon" aria-hidden="true">🗂</span>
                     <span id="hero-deck-pill-label" class="deck-pill-text">All Decks</span>
-                    <svg class="chevron-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <svg class="chevron-svg" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                      stroke="currentColor" stroke-width="2">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
                   </button>
                   <select id="today-deck-select" class="sr-only" aria-label="Deck to study">
                     <option value="all">All decks</option>
@@ -125,7 +168,8 @@
 
                   <!-- Overflow Menu (•••) -->
                   <div class="deck-overflow-wrap" style="position: relative;">
-                    <button type="button" id="btn-hero-deck-overflow" class="btn-icon-overflow" title="More deck options" aria-label="More deck options" aria-haspopup="true">
+                    <button type="button" id="btn-hero-deck-overflow" class="btn-icon-overflow"
+                      title="More deck options" aria-label="More deck options" aria-haspopup="true">
                       <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                         <circle cx="5" cy="12" r="2"></circle>
                         <circle cx="12" cy="12" r="2"></circle>
@@ -134,11 +178,21 @@
                     </button>
                     <div id="hero-deck-overflow-dropdown" class="deck-overflow-menu hidden" role="menu">
                       <button type="button" id="menu-action-download-deck" class="menu-action-item" role="menuitem">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="17 8 12 3 7 8"></polyline>
+                          <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
                         <span>Export Deck</span>
                       </button>
                       <button type="button" id="menu-action-reset-deck" class="menu-action-item danger" role="menuitem">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                          stroke-width="2">
+                          <path
+                            d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                          </path>
+                        </svg>
                         <span>Reset Progress</span>
                       </button>
                     </div>
@@ -158,7 +212,8 @@
                 </div>
                 <!-- Subtle breakdown line directly underneath -->
                 <p id="today-breakdown-line" class="today-breakdown-text">0 new · 0 review · ~0 min</p>
-                <p id="simple-session-hint" class="today-hint sr-only">One card at a time. Your progress is always saved.</p>
+                <p id="simple-session-hint" class="today-hint sr-only">One card at a time. Your progress is always
+                  saved.</p>
               </div>
 
               <!-- Primary CTA: tactile pill button with Space shortcut -->
@@ -171,7 +226,8 @@
 
               <!-- Secondary Action: quiet text-link below it -->
               <div id="practice-secondary-slot" class="practice-secondary-wrap">
-                <button id="btn-force-review" type="button" class="btn-text-quiet">Cram / Practice all cards without affecting schedule</button>
+                <button id="btn-force-review" type="button" class="btn-text-quiet">Cram / Practice all cards without
+                  affecting schedule</button>
               </div>
             </article>
           </div>
@@ -194,7 +250,9 @@
             </div>
           </div>
 
-          <select id="deck-select" class="hidden"><option value="all">All decks</option></select>
+          <select id="deck-select" class="hidden">
+            <option value="all">All decks</option>
+          </select>
           <span id="dashboard-deck-due-pill" class="hidden"></span>
           <span id="dashboard-deck-stats" class="hidden"></span>
           <span id="dashboard-deck-name" class="hidden"></span>
@@ -209,10 +267,11 @@
             <p>Add something you want to remember, or try a starter deck.</p>
             <div style="margin-top: 14px; display: flex; justify-content: center; gap: 10px;">
               <button type="button" id="btn-empty-load-n5-kanji" class="btn btn-primary btn-sm">
-                 Load JLPT N5 Kanji Deck (104 Cards)
+                Load JLPT N5 Kanji Deck (104 Cards)
               </button>
             </div>
-            <button class="btn btn-primary" data-view="view-decks" data-open-add="" type="button">Add your first card</button>
+            <button class="btn btn-primary" data-view="view-decks" data-open-add="" type="button">Add your first
+              card</button>
           </div>
         </div>
 
@@ -230,19 +289,22 @@
 
             <div class="study-header-actions">
               <button id="btn-skip-card" class="btn-tts" title="Park Card to End of Session (S)">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <polygon points="5 4 15 12 5 20 5 4" fill="currentColor"></polygon>
                   <line x1="19" y1="5" x2="19" y2="19"></line>
                 </svg>
               </button>
               <button id="btn-undo-study" class="btn-tts" title="Undo Last Review (Ctrl+Z)" disabled="">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M9 14L4 9l5-5"></path>
                   <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"></path>
                 </svg>
               </button>
               <button id="btn-restart-study" class="btn-tts hidden" title="Restart / Review Again">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                   <path d="M3 3v5h5"></path>
                 </svg>
@@ -250,7 +312,8 @@
               <button id="btn-tts-speak" class="btn-tts" title="Pronounce with Speech Audio (R)">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                   <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
               </button>
             </div>
@@ -263,7 +326,8 @@
               <div class="card-face card-front" aria-hidden="false">
                 <div class="card-tag-row">
                   <div class="card-tag">QUESTION</div>
-                  <div class="card-mastery-pill hidden" id="practice-mastery-pill-front" title="In-session practice mastery progress">
+                  <div class="card-mastery-pill hidden" id="practice-mastery-pill-front"
+                    title="In-session practice mastery progress">
                     <span class="mastery-dots">○ ○ ○</span>
                     <span class="mastery-label">0/3</span>
                   </div>
@@ -278,7 +342,8 @@
               <div class="card-face card-back" aria-hidden="true">
                 <div class="card-tag-row">
                   <div class="card-tag">ANSWER</div>
-                  <div class="card-mastery-pill hidden" id="practice-mastery-pill-back" title="In-session practice mastery progress">
+                  <div class="card-mastery-pill hidden" id="practice-mastery-pill-back"
+                    title="In-session practice mastery progress">
                     <span class="mastery-dots">○ ○ ○</span>
                     <span class="mastery-label">0/3</span>
                   </div>
@@ -296,25 +361,37 @@
 
           <!-- Review Controls -->
           <div class="study-controls">
-            <div id="study-hint-bar" class="study-hint-bar"><button type="button" id="btn-reveal-answer" class="btn btn-primary">Show answer</button><span class="keyboard-hint">or press space</span></div>
+            <div id="study-hint-bar" class="study-hint-bar"><button type="button" id="btn-reveal-answer"
+                class="btn btn-primary">Show answer</button><span class="keyboard-hint">or press space</span></div>
 
-            <div id="study-grading-bar" class="study-grading-bar hidden"><div class="grading-title">Did you remember?</div><div class="simple-grade-actions"><button class="btn-grade grade-again" data-grade="1" title="Incorrect recall / Lapse (Key: 1)">
+            <div id="study-grading-bar" class="study-grading-bar hidden">
+              <div class="grading-title">Did you remember?</div>
+              <div class="simple-grade-actions"><button class="btn-grade grade-again" data-grade="1"
+                  title="Incorrect recall / Lapse (Key: 1)">
                   <span class="grade-interval" id="grade-interval-1">&lt;10m</span>
                   <span class="grade-num">1</span>
                   <span class="grade-label">Again</span>
-                </button><button class="btn-grade grade-good" data-grade="3" title="Correct recall with effort (Key: 3)">
+                </button><button class="btn-grade grade-good" data-grade="3"
+                  title="Correct recall with effort (Key: 3)">
                   <span class="grade-interval" id="grade-interval-3">3d</span>
                   <span class="grade-num">3</span>
                   <span class="grade-label">Got it</span>
-                </button></div><details class="extra-ratings quiet-options"><summary>More rating options</summary><div class="extra-rating-actions"><button class="btn-grade grade-hard" data-grade="2" title="Difficult recall (Key: 2)">
-                  <span class="grade-interval" id="grade-interval-2">1d</span>
-                  <span class="grade-num">2</span>
-                  <span class="grade-label">Hard</span>
-                </button><button class="btn-grade grade-easy" data-grade="4" title="Instant, effortless recall (Key: 4)">
-                  <span class="grade-interval" id="grade-interval-4">7d</span>
-                  <span class="grade-num">4</span>
-                  <span class="grade-label">Easy</span>
-                </button></div></details></div>
+                </button></div>
+              <details class="extra-ratings quiet-options">
+                <summary>More rating options</summary>
+                <div class="extra-rating-actions"><button class="btn-grade grade-hard" data-grade="2"
+                    title="Difficult recall (Key: 2)">
+                    <span class="grade-interval" id="grade-interval-2">1d</span>
+                    <span class="grade-num">2</span>
+                    <span class="grade-label">Hard</span>
+                  </button><button class="btn-grade grade-easy" data-grade="4"
+                    title="Instant, effortless recall (Key: 4)">
+                    <span class="grade-interval" id="grade-interval-4">7d</span>
+                    <span class="grade-num">4</span>
+                    <span class="grade-label">Easy</span>
+                  </button></div>
+              </details>
+            </div>
           </div>
 
           <!-- Desktop Keyboard Shortcuts Guide -->
@@ -337,43 +414,70 @@
           </div>
           <div class="library-actions-wrap">
             <div class="library-search-wrap">
-              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input id="simple-deck-search" type="search" placeholder="⌘K Search decks or cards..." autocomplete="off">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="simple-deck-search" type="search" aria-label="Find a deck" placeholder="Search decks or cards…"
+                autocomplete="off">
             </div>
-            <div class="library-btn-dropdown-wrap" style="position: relative;">
+            <div class="library-btn-dropdown-wrap">
               <button type="button" id="btn-library-new-btn" class="btn btn-secondary btn-sm" aria-haspopup="true">
                 <span>+ New</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
               </button>
               <div id="library-new-dropdown" class="deck-overflow-menu hidden" role="menu">
                 <button type="button" id="btn-action-new-deck" class="menu-action-item" role="menuitem">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"></rect></svg>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+                  </svg>
                   <span>New Deck</span>
                 </button>
                 <button type="button" id="btn-action-new-folder" class="menu-action-item" role="menuitem">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
                   <span>New Folder</span>
                 </button>
               </div>
             </div>
-            <button type="button" id="btn-library-study-all" class="btn btn-primary btn-sm">Study All (<span id="library-total-due-count">0</span>)</button>
-            <button type="button" class="btn btn-secondary sr-only" data-view="view-import">Import</button>
-            <button type="button" class="btn btn-primary sr-only" data-open-add="" data-deck-tab="tab-add">Add card</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-view="view-import">Import</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-open-add="" data-deck-tab="tab-add">Add
+              card</button>
+            <button type="button" id="btn-library-study-all" class="btn btn-primary btn-sm">Study all (<span
+                id="library-total-due-count">0</span>)</button>
           </div>
         </div>
 
         <!-- Segmented Tab Navigation for Decks & Cards -->
         <div class="decks-nav-tabs" id="decks-tab-bar" role="tablist" aria-label="Library">
-          <button type="button" class="btn-deck-tab active" id="deck-tab-collections" data-deck-tab="tab-collections" tabindex="0" role="tab" aria-selected="true" aria-controls="tab-collections">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"></rect></svg>
+          <button type="button" class="btn-deck-tab active" id="deck-tab-collections" data-deck-tab="tab-collections"
+            tabindex="0" role="tab" aria-selected="true" aria-controls="tab-collections">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+            </svg>
             <span>Decks</span>
           </button>
-          <button type="button" class="btn-deck-tab" id="deck-tab-browser" data-deck-tab="tab-browser" tabindex="-1" role="tab" aria-selected="false" aria-controls="tab-browser">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          <button type="button" class="btn-deck-tab" id="deck-tab-browser" data-deck-tab="tab-browser" tabindex="-1"
+            role="tab" aria-selected="false" aria-controls="tab-browser">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
             <span>All cards</span>
           </button>
-          <button type="button" id="deck-tab-organize" class="btn-deck-tab" data-deck-tab="tab-organize" role="tab" aria-controls="tab-organize" aria-selected="false" tabindex="-1">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          <button type="button" id="deck-tab-organize" class="btn-deck-tab" data-deck-tab="tab-organize" role="tab"
+            aria-controls="tab-organize" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
             <span>Organize</span>
           </button>
         </div>
@@ -402,16 +506,23 @@
 
             <div class="browser-controls-row">
               <div class="search-input-wrap">
-                <svg class="search-icon-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <svg class="search-icon-svg" viewBox="0 0 24 24" width="16" height="16" fill="none"
+                  stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="browser-search-input" placeholder="Search questions, answers, or decks" aria-label="Search cards">
+                <input type="text" id="browser-search-input" placeholder="Search questions, answers, or decks"
+                  aria-label="Search cards">
               </div>
-              <button type="button" id="btn-browser-deck-picker" class="gui-picker-filter-btn" title="Filter by collection">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              <button type="button" id="btn-browser-deck-picker" class="gui-picker-filter-btn"
+                title="Filter by collection">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
                 <span id="browser-deck-filter-label"> All Collections</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
               </button>
               <select id="browser-deck-filter" class="hidden">
                 <option value="all"> All Collections</option>
@@ -425,19 +536,29 @@
               </div>
               <div class="bulk-toolbar-actions">
                 <button id="btn-bulk-practice" class="btn btn-primary btn-sm" title="Practice selected cards">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
                   Practice
                 </button>
-                <button id="btn-bulk-move" class="btn btn-secondary btn-sm" title="Move selected cards to another collection">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <button id="btn-bulk-move" class="btn btn-secondary btn-sm"
+                  title="Move selected cards to another collection">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
                   Move...
                 </button>
-                <button id="btn-bulk-reset" class="btn btn-secondary btn-sm" title="Reset FSRS scheduling progress to new">Reset progress</button>
+                <button id="btn-bulk-reset" class="btn btn-secondary btn-sm"
+                  title="Reset FSRS scheduling progress to new">Reset progress</button>
                 <button id="btn-bulk-delete" class="btn btn-danger btn-sm" title="Delete selected cards">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
                   Delete
                 </button>
-                <button id="btn-bulk-deselect" class="btn btn-secondary btn-sm" title="Clear selection">Clear selection</button>
+                <button id="btn-bulk-deselect" class="btn btn-secondary btn-sm" title="Clear selection">Clear
+                  selection</button>
               </div>
             </div>
 
@@ -446,7 +567,8 @@
                 <thead>
                   <tr>
                     <th style="width: 5%; text-align: center;">
-                      <input type="checkbox" id="browser-select-all" title="Select all cards in current view" class="table-checkbox">
+                      <input type="checkbox" id="browser-select-all" title="Select all cards in current view"
+                        class="table-checkbox">
                     </th>
                     <th style="width: 20%;">Collection</th>
                     <th style="width: 30%;">Front</th>
@@ -464,22 +586,38 @@
         </div>
 
         <!-- Tab 3: Native Quick Add Card Form -->
-        <div id="tab-organize" class="deck-tab-panel hidden" role="tabpanel" aria-labelledby="deck-tab-organize"><div class="section-intro"><h3>Organize your collection</h3><p>Move decks, manage folders, and work with several cards at once.</p></div><div class="card-panel win-explorer-panel" id="win-explorer">
+        <div id="tab-organize" class="deck-tab-panel hidden" role="tabpanel" aria-labelledby="deck-tab-organize">
+          <div class="section-intro">
+            <h3>Organize your collection</h3>
+            <p>Move decks, manage folders, and work with several cards at once.</p>
+          </div>
+          <div class="card-panel win-explorer-panel" id="win-explorer">
             <!-- Explorer Navigation & Address Bar Ribbon -->
             <div class="explorer-header-toolbar">
               <!-- Navigation Action Buttons (Back / Forward / Up / Refresh) -->
               <div class="explorer-nav-buttons">
                 <button id="btn-explorer-back" class="btn-explorer-nav" title="Back (Alt+Left)" disabled="">
-                  <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                  <svg viewBox="0 0 24 24">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                  </svg>
                 </button>
                 <button id="btn-explorer-forward" class="btn-explorer-nav" title="Forward (Alt+Right)" disabled="">
-                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                  <svg viewBox="0 0 24 24">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
                 </button>
                 <button id="btn-explorer-up" class="btn-explorer-nav" title="Up to parent folder (Alt+Up)" disabled="">
-                  <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                  <svg viewBox="0 0 24 24">
+                    <line x1="12" y1="19" x2="12" y2="5"></line>
+                    <polyline points="5 12 12 5 19 12"></polyline>
+                  </svg>
                 </button>
                 <button id="btn-explorer-refresh" class="btn-explorer-nav" title="Refresh">
-                  <svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56"></path></svg>
+                  <svg viewBox="0 0 24 24">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.56-.56"></path>
+                  </svg>
                 </button>
               </div>
 
@@ -492,17 +630,32 @@
 
               <!-- Explorer Search Box -->
               <div class="explorer-search-box">
-                <svg class="search-icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <svg class="search-icon-svg" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
                 <input type="text" id="explorer-search-input" placeholder="Search this folder...">
               </div>
 
               <!-- View Switcher (Grid / Details) -->
               <div class="explorer-view-toggle">
                 <button id="btn-view-grid" class="btn-view-mode active" title="Grid / Large Tiles View">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                  </svg>
                 </button>
                 <button id="btn-view-details" class="btn-view-mode" title="Details / Table List View">
-                  <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                  <svg viewBox="0 0 24 24">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
                 </button>
               </div>
             </div>
@@ -510,32 +663,54 @@
             <!-- Explorer Command Ribbon (Actions) -->
             <div class="explorer-command-bar">
               <button id="btn-explorer-new-deck" class="btn-command">
-                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <svg viewBox="0 0 24 24">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
                 <span>New Deck</span>
               </button>
               <button id="btn-explorer-new-folder" class="btn-command">
-                <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <svg viewBox="0 0 24 24">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
                 <span>New Folder</span>
               </button>
               <button id="btn-explorer-import" class="btn-command">
-                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <svg viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
                 <span>Import Cards Here</span>
               </button>
               <button id="btn-explorer-export" class="btn-command">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
                 <span>Export</span>
               </button>
               <button id="btn-explorer-add-card" class="btn-command">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                <svg viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="12" y1="18" x2="12" y2="12"></line>
+                  <line x1="9" y1="15" x2="15" y2="15"></line>
+                </svg>
                 <span>Quick Add</span>
               </button>
               <div class="command-bar-divider"></div>
               <button id="btn-explorer-study" class="btn-command btn-command-primary">
-                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
                 <span>Study Due</span>
               </button>
               <button id="btn-explorer-practice" class="btn-command">
-                <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <svg viewBox="0 0 24 24">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
                 <span>Practice All</span>
               </button>
             </div>
@@ -562,51 +737,68 @@
             <div class="explorer-status-bar">
               <span id="explorer-status-text">Loading collections...</span>
             </div>
-          </div></div><div id="tab-add" aria-labelledby="add-card-title" class="deck-tab-panel hidden" role="region"><button type="button" class="back-link" data-return-decks="">← Back to decks</button>
+          </div>
+        </div>
+        <div id="tab-add" aria-labelledby="add-card-title" class="deck-tab-panel hidden" role="region"><button
+            type="button" class="back-link" data-return-decks="">← Back to decks</button>
           <div class="card-panel">
             <div class="panel-header">
               <h3 id="add-card-title">New card</h3>
               <p>Keep the question focused and the answer clear.</p>
-            </div><div class="simple-add-fields"><div class="form-group">
-              <label for="quick-front" class="input-label">Question</label>
-              <textarea id="quick-front" placeholder="What do you want to remember?" rows="3"></textarea>
-            </div><div class="form-group">
-              <label for="quick-back" class="input-label">Answer</label>
-              <textarea id="quick-back" placeholder="The answer, in your own words." rows="3"></textarea>
-            </div><div class="form-group">
+            </div>
+            <div class="simple-add-fields">
+              <div class="form-group">
+                <label for="quick-front" class="input-label">Question</label>
+                <textarea id="quick-front" placeholder="What do you want to remember?" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="quick-back" class="input-label">Answer</label>
+                <textarea id="quick-back" placeholder="The answer, in your own words." rows="3"></textarea>
+              </div>
+              <div class="form-group">
                 <label for="quick-deck" class="input-label">Deck</label>
                 <input type="text" id="quick-deck" list="deck-suggestions" placeholder="e.g. Spanish" value="Default">
                 <datalist id="deck-suggestions">
                   <!-- Dynamically populated -->
                 </datalist>
-              </div></div><details class="quiet-options card-extra-fields"><summary>Add a hint, notes, or audio</summary><div class="optional-fields"><div class="form-group">
-                <label for="quick-folder" class="input-label">Folder</label>
-                <input type="text" id="quick-folder" list="folder-suggestions" placeholder="e.g. Spanish (Optional)">
-                <datalist id="folder-suggestions">
-                  <!-- Dynamically populated -->
-                </datalist>
-              </div><div class="form-group">
-              <label for="quick-sub" class="input-label">Hint</label>
-              <input type="text" id="quick-sub" placeholder="e.g. かんじ or Kana pronunciation">
-            </div><div class="form-group">
-                <label for="quick-description" class="input-label">Notes</label>
-                <input type="text" id="quick-description" placeholder="e.g. Example sentence or detailed explanation">
-              </div><div class="form-group">
-                <label for="quick-lang" class="input-label">Pronunciation language</label>
-                <select id="quick-lang" class="select-input">
-                  <option value="">Auto-Detect / Global Default</option>
-                  <option value="en-US">English (en-US)</option>
-                  <option value="es-ES">Spanish (es-ES)</option>
-                  <option value="ja-JP">Japanese (ja-JP)</option>
-                  <option value="fr-FR">French (fr-FR)</option>
-                  <option value="de-DE">German (de-DE)</option>
-                  <option value="ru-RU">Russian (ru-RU)</option>
-                  <option value="zh-CN">Chinese (zh-CN)</option>
-                  <option value="it-IT">Italian (it-IT)</option>
-                  <option value="pt-BR">Portuguese (pt-BR)</option>
-                  <option value="ko-KR">Korean (ko-KR)</option>
-                </select>
-              </div></div></details>
+              </div>
+            </div>
+            <details class="quiet-options card-extra-fields">
+              <summary>Add a hint, notes, or audio</summary>
+              <div class="optional-fields">
+                <div class="form-group">
+                  <label for="quick-folder" class="input-label">Folder</label>
+                  <input type="text" id="quick-folder" list="folder-suggestions" placeholder="e.g. Spanish (Optional)">
+                  <datalist id="folder-suggestions">
+                    <!-- Dynamically populated -->
+                  </datalist>
+                </div>
+                <div class="form-group">
+                  <label for="quick-sub" class="input-label">Hint</label>
+                  <input type="text" id="quick-sub" placeholder="e.g. かんじ or Kana pronunciation">
+                </div>
+                <div class="form-group">
+                  <label for="quick-description" class="input-label">Notes</label>
+                  <input type="text" id="quick-description" placeholder="e.g. Example sentence or detailed explanation">
+                </div>
+                <div class="form-group">
+                  <label for="quick-lang" class="input-label">Pronunciation language</label>
+                  <select id="quick-lang" class="select-input">
+                    <option value="">Auto-Detect / Global Default</option>
+                    <option value="en-US">English (en-US)</option>
+                    <option value="es-ES">Spanish (es-ES)</option>
+                    <option value="ja-JP">Japanese (ja-JP)</option>
+                    <option value="fr-FR">French (fr-FR)</option>
+                    <option value="de-DE">German (de-DE)</option>
+                    <option value="ru-RU">Russian (ru-RU)</option>
+                    <option value="zh-CN">Chinese (zh-CN)</option>
+                    <option value="it-IT">Italian (it-IT)</option>
+                    <option value="pt-BR">Portuguese (pt-BR)</option>
+                    <option value="ko-KR">Korean (ko-KR)</option>
+                  </select>
+                </div>
+              </div>
+            </details>
 
             <div class="form-action-row">
               <button id="btn-quick-add" class="btn btn-primary">Save card</button>
@@ -624,15 +816,22 @@
           </div>
           <!-- Borderless inline dropdown filters aligned right with the page header -->
           <div class="insights-filters-wrap">
-            <button type="button" id="btn-insights-deck-picker" class="filter-dropdown-pill" title="Filter by collection">
+            <button type="button" id="btn-insights-deck-picker" class="filter-dropdown-pill"
+              title="Filter by collection">
               <span id="insights-deck-filter-label">All Decks</span>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </button>
-            <button type="button" id="btn-insights-time-picker" class="filter-dropdown-pill" title="Filter by time horizon">
+            <button type="button" id="btn-insights-time-picker" class="filter-dropdown-pill"
+              title="Filter by time horizon">
               <span id="insights-time-filter-label">Last 30 Days</span>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </button>
-            <button type="button" id="btn-refresh-analytics" class="btn btn-secondary btn-sm sr-only" title="Recompute analytics">Refresh</button>
+            <button type="button" id="btn-refresh-analytics" class="btn btn-secondary btn-sm sr-only"
+              title="Recompute analytics">Refresh</button>
           </div>
         </div>
 
@@ -656,14 +855,19 @@
 
         <!-- Secondary Navigation Tabs for Deep Memory Exploration -->
         <div id="progress-tabs" class="secondary-tabs" role="tablist" aria-label="Insights Sections" data-panel-tabs="">
-          <button type="button" id="progress-tabs-progress-overview" role="tab" aria-controls="progress-overview" aria-selected="true" tabindex="0" class="secondary-tab active">Overview</button>
-          <button type="button" id="progress-tabs-progress-decks" role="tab" aria-controls="progress-decks" aria-selected="false" tabindex="-1" class="secondary-tab">Decks</button>
-          <button type="button" id="progress-tabs-progress-patterns" role="tab" aria-controls="progress-patterns" aria-selected="false" tabindex="-1" class="secondary-tab">Patterns</button>
-          <button type="button" id="progress-tabs-progress-model" role="tab" aria-controls="progress-model" aria-selected="false" tabindex="-1" class="secondary-tab">Model</button>
+          <button type="button" id="progress-tabs-progress-overview" role="tab" aria-controls="progress-overview"
+            aria-selected="true" tabindex="0" class="secondary-tab active">Overview</button>
+          <button type="button" id="progress-tabs-progress-decks" role="tab" aria-controls="progress-decks"
+            aria-selected="false" tabindex="-1" class="secondary-tab">Decks</button>
+          <button type="button" id="progress-tabs-progress-patterns" role="tab" aria-controls="progress-patterns"
+            aria-selected="false" tabindex="-1" class="secondary-tab">Patterns</button>
+          <button type="button" id="progress-tabs-progress-model" role="tab" aria-controls="progress-model"
+            aria-selected="false" tabindex="-1" class="secondary-tab">Model</button>
         </div>
 
         <!-- Tab 1: Overview (Humanized Insights, 7-Day Forecast & Tricky Cards) -->
-        <div id="progress-overview" class="section-panel active" role="tabpanel" aria-labelledby="progress-tabs-progress-overview">
+        <div id="progress-overview" class="section-panel active" role="tabpanel"
+          aria-labelledby="progress-tabs-progress-overview">
           <!-- 4 Humanized Metric Cards -->
           <div class="insights-kpi-grid">
             <div class="insight-metric-card">
@@ -682,7 +886,8 @@
               </div>
               <div class="insight-metric-val" id="analytics-kpi-cal-delta">90%</div>
               <div class="insight-metric-sub">
-                Target retention rate · <button type="button" class="btn-text-subtle link-subtle" data-view="view-settings">Adjust in Preferences</button>
+                Target retention rate · <button type="button" class="btn-text-subtle link-subtle"
+                  data-view="view-settings">Adjust in Preferences</button>
               </div>
             </div>
 
@@ -748,7 +953,8 @@
         </div>
 
         <!-- Tab 2: Decks Matrix (Retained for in-depth collection metrics) -->
-        <div id="progress-decks" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-decks" hidden="">
+        <div id="progress-decks" class="section-panel hidden active-off" role="tabpanel"
+          aria-labelledby="progress-tabs-progress-decks" hidden="">
           <div class="card-panel deck-health-table-panel">
             <div class="table-responsive-wrapper">
               <table class="analytics-table" id="analytics-deck-table">
@@ -781,7 +987,8 @@
         </div>
 
         <!-- Tab 3: Circadian Patterns -->
-        <div id="progress-patterns" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-patterns" hidden="">
+        <div id="progress-patterns" class="section-panel hidden active-off" role="tabpanel"
+          aria-labelledby="progress-tabs-progress-patterns" hidden="">
           <div class="card-panel chart-card" id="analytics-circadian-section">
             <div class="chart-header">
               <div>
@@ -804,7 +1011,8 @@
         </div>
 
         <!-- Tab 4: FSRS-5 Model Calibration -->
-        <div id="progress-model" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="progress-tabs-progress-model" hidden="">
+        <div id="progress-model" class="section-panel hidden active-off" role="tabpanel"
+          aria-labelledby="progress-tabs-progress-model" hidden="">
           <div class="card-panel chart-card" id="analytics-calibration-section">
             <div class="chart-header">
               <div>
@@ -829,15 +1037,19 @@
         </div>
 
         <div id="import-tabs" class="secondary-tabs" role="tablist" aria-label="Import method" data-panel-tabs="">
-          <button type="button" id="import-tabs-import-file-panel" role="tab" aria-controls="import-file-panel" aria-selected="true" tabindex="0" class="secondary-tab active">From a file</button>
-          <button type="button" id="import-tabs-import-text-panel" role="tab" aria-controls="import-text-panel" aria-selected="false" tabindex="-1" class="secondary-tab">Paste text</button>
-          <button type="button" id="import-tabs-import-starter-panel" role="tab" aria-controls="import-starter-panel" aria-selected="false" tabindex="-1" class="secondary-tab">Starter deck</button>
+          <button type="button" id="import-tabs-import-file-panel" role="tab" aria-controls="import-file-panel"
+            aria-selected="true" tabindex="0" class="secondary-tab active">From a file</button>
+          <button type="button" id="import-tabs-import-text-panel" role="tab" aria-controls="import-text-panel"
+            aria-selected="false" tabindex="-1" class="secondary-tab">Paste text</button>
+          <button type="button" id="import-tabs-import-starter-panel" role="tab" aria-controls="import-starter-panel"
+            aria-selected="false" tabindex="-1" class="secondary-tab">Starter deck</button>
         </div>
 
         <!-- Universal Bulk Import Container -->
         <div class="import-container card-panel">
           <!-- Method 1: Dropzone Canvas First -->
-          <div id="import-file-panel" class="section-panel active" role="tabpanel" aria-labelledby="import-tabs-import-file-panel">
+          <div id="import-file-panel" class="section-panel active" role="tabpanel"
+            aria-labelledby="import-tabs-import-file-panel">
             <div class="import-dropzone-canvas" id="page-import-dropzone">
               <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -859,13 +1071,17 @@
                 <div class="dest-card-info">
                   <span class="dest-label-sub">Save to:</span>
                   <div class="dest-active-hierarchy" id="import-dest-display">
-                    <svg class="dest-folder-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <svg class="dest-folder-icon" viewBox="0 0 24 24">
+                      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    </svg>
                     <span id="import-target-label" class="dest-target-name">Default</span>
                   </div>
                 </div>
                 <div class="dest-card-actions">
-                  <button type="button" id="btn-import-browse-dest" class="btn btn-secondary btn-sm">Change deck</button>
-                  <button type="button" id="btn-import-new-deck" class="btn btn-secondary btn-sm" title="Create a new collection to import into">+ New deck</button>
+                  <button type="button" id="btn-import-browse-dest" class="btn btn-secondary btn-sm">Change
+                    deck</button>
+                  <button type="button" id="btn-import-new-deck" class="btn btn-secondary btn-sm"
+                    title="Create a new collection to import into">+ New deck</button>
                 </div>
               </div>
 
@@ -877,7 +1093,8 @@
               <details class="quiet-options" style="margin-top: 12px;">
                 <summary>Advanced options</summary>
                 <div style="padding-top: 8px;">
-                  <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
+                  <label class="checkbox-label"
+                    style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
                     <input type="checkbox" id="import-use-csv-decks" checked="">
                     <span>Auto-detect folders &amp; keep deck names included in the file</span>
                   </label>
@@ -887,11 +1104,13 @@
           </div>
 
           <!-- Method 2: Paste Text -->
-          <div id="import-text-panel" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="import-tabs-import-text-panel" hidden="">
+          <div id="import-text-panel" class="section-panel hidden active-off" role="tabpanel"
+            aria-labelledby="import-tabs-import-text-panel" hidden="">
             <h3>Paste your cards</h3>
             <div class="text-input-wrapper">
               <label for="import-text" class="input-label">Paste CSV, TSV, or word pairs below:</label>
-              <textarea id="import-text" placeholder="Hablar,To speak&#10;Gracias,Thank you&#10;水|みず,Water" rows="6"></textarea>
+              <textarea id="import-text" placeholder="Hablar,To speak&#10;Gracias,Thank you&#10;水|みず,Water"
+                rows="6"></textarea>
             </div>
             <div class="import-actions">
               <button id="btn-parse-csv" class="btn btn-primary btn-full">Preview cards</button>
@@ -899,7 +1118,10 @@
             <details class="quiet-options">
               <summary>Supported text formats</summary>
               <div class="import-format-guide">
-                <p>Supports 2 columns (<code>Front,Back</code>), 4 columns (<code>Front,Back,Subtext,Description</code>), and pipe notation: <code>漢字|かんじ,Chinese characters</code>.</p>
+                <p>Supports 2 columns (<code>Front,Back</code>), 4 columns
+                  (<code>Front,Back,Subtext,Description</code>), and pipe notation:
+                  <code>漢字|かんじ,Chinese characters</code>.
+                </p>
               </div>
             </details>
           </div>
@@ -932,7 +1154,8 @@
         </div>
 
         <!-- Method 3: Starter Decks Shelf at the bottom -->
-        <div id="import-starter-panel" class="section-panel hidden active-off" role="tabpanel" aria-labelledby="import-tabs-import-starter-panel" hidden="">
+        <div id="import-starter-panel" class="section-panel hidden active-off" role="tabpanel"
+          aria-labelledby="import-tabs-import-starter-panel" hidden="">
           <div class="curated-shelf-section">
             <div class="curated-shelf-title">Curated Starter Decks</div>
             <div class="curated-shelf-grid">
@@ -958,14 +1181,18 @@
         </div>
 
         <div id="settings-tabs" class="secondary-tabs" role="tablist" aria-label="Settings">
-          <button type="button" id="settings-tab-general" role="tab" aria-controls="settings-general" aria-selected="true" tabindex="0" class="secondary-tab active">Preferences</button>
-          <button type="button" id="settings-tab-data" role="tab" aria-controls="settings-data" aria-selected="false" tabindex="-1" class="secondary-tab">Data</button>
-          <button type="button" id="settings-tab-sync" role="tab" aria-controls="settings-sync" aria-selected="false" tabindex="-1" class="secondary-tab">Sync</button>
+          <button type="button" id="settings-tab-general" role="tab" aria-controls="settings-general"
+            aria-selected="true" tabindex="0" class="secondary-tab active">Preferences</button>
+          <button type="button" id="settings-tab-data" role="tab" aria-controls="settings-data" aria-selected="false"
+            tabindex="-1" class="secondary-tab">Data</button>
+          <button type="button" id="settings-tab-sync" role="tab" aria-controls="settings-sync" aria-selected="false"
+            tabindex="-1" class="secondary-tab">Sync</button>
         </div>
 
         <div class="preferences-container">
           <!-- TAB 1: STUDY & APPEARANCE PREFERENCES -->
-          <div id="settings-general" class="settings-grid settings-tab-panel" role="tabpanel" aria-labelledby="settings-tab-general">
+          <div id="settings-general" class="settings-grid settings-tab-panel" role="tabpanel"
+            aria-labelledby="settings-tab-general">
             <!-- Section 1: Study & Spaced Repetition (Learner Controls First!) -->
             <div class="pref-section">
               <h3 class="pref-section-title">Study &amp; Spaced Repetition</h3>
@@ -975,9 +1202,10 @@
               <div class="form-group">
                 <label class="input-label" for="settings-review-cap">Daily Review Cap</label>
                 <div class="segmented-control" id="segmented-review-cap">
-                  <button type="button" class="segmented-btn active" data-cap="0">Unlimited</button>
-                  <button type="button" class="segmented-btn" data-cap="50">50 cards</button>
-                  <button type="button" class="segmented-btn" data-cap="100">100 cards</button>
+                  <button type="button" class="segmented-btn active" data-cap="10">10</button>
+                  <button type="button" class="segmented-btn" data-cap="25">25</button>
+                  <button type="button" class="segmented-btn" data-cap="50">50</button>
+                  <button type="button" class="segmented-btn" data-cap="0">All</button>
                   <button type="button" class="segmented-btn" data-cap="custom">Custom</button>
                 </div>
                 <select id="settings-review-cap" class="sr-only">
@@ -995,10 +1223,13 @@
               <!-- Target Retention Slider with Live Workload Preview -->
               <div class="form-group" style="margin-top: 20px;">
                 <div class="slider-preview-row">
-                  <label for="settings-target-retention" class="input-label" style="margin-bottom: 0;">Target Retention</label>
-                  <span id="target-retention-badge" class="badge-pill" style="font-weight: 700; color: var(--accent-primary);">90% Recommended</span>
+                  <label for="settings-target-retention" class="input-label" style="margin-bottom: 0;">Target
+                    Retention</label>
+                  <span id="target-retention-badge" class="badge-pill"
+                    style="font-weight: 700; color: var(--accent-primary);">90% Recommended</span>
                 </div>
-                <input type="range" id="settings-target-retention" min="70" max="97" step="1" value="90" style="width: 100%; accent-color: var(--accent-primary); cursor: pointer;">
+                <input type="range" id="settings-target-retention" min="70" max="97" step="1" value="90"
+                  style="width: 100%; accent-color: var(--accent-primary); cursor: pointer;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
                   <small class="help-text">FSRS target memory recall probability.</small>
                   <span id="retention-workload-preview" class="slider-val-badge">~15 min/day</span>
@@ -1021,7 +1252,8 @@
                   <option value="pt-BR">Portuguese (pt-BR)</option>
                   <option value="ru-RU">Russian (ru-RU)</option>
                 </select>
-                <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer;">
+                <label class="checkbox-label"
+                  style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer;">
                   <input type="checkbox" id="settings-autoplay-audio">
                   <span>Auto-play pronunciation on card flip</span>
                 </label>
@@ -1058,7 +1290,8 @@
           </div>
 
           <!-- TAB 2: DATA ADMINISTRATION -->
-          <div id="settings-data" class="settings-grid settings-tab-panel hidden" role="tabpanel" aria-labelledby="settings-tab-data" hidden="">
+          <div id="settings-data" class="settings-grid settings-tab-panel hidden" role="tabpanel"
+            aria-labelledby="settings-tab-data" hidden="">
             <div class="pref-section">
               <h3 class="pref-section-title">Export &amp; Restore</h3>
               <p class="pref-section-desc">Back up your cards or migrate to other spaced repetition software.</p>
@@ -1082,14 +1315,16 @@
                   <h3 class="pref-section-title">Local Snapshots</h3>
                   <p class="pref-section-desc">Automatic rolling snapshots saved in IndexedDB.</p>
                 </div>
-                <button id="btn-create-backup-now" class="btn btn-secondary btn-sm" title="Take a local snapshot right now">Create snapshot</button>
+                <button id="btn-create-backup-now" class="btn btn-secondary btn-sm"
+                  title="Take a local snapshot right now">Create snapshot</button>
               </div>
               <div id="backups-list-container" class="backups-list-container"></div>
             </div>
           </div>
 
           <!-- TAB 3: CLOUD SYNC (Progressive Disclosure) -->
-          <div id="settings-sync" class="settings-grid settings-tab-panel hidden" role="tabpanel" aria-labelledby="settings-tab-sync" hidden="">
+          <div id="settings-sync" class="settings-grid settings-tab-panel hidden" role="tabpanel"
+            aria-labelledby="settings-tab-sync" hidden="">
             <div class="pref-section">
               <h3 class="pref-section-title">Cloud Sync</h3>
               <p class="pref-section-desc">Sync your cards and progress across devices using GitHub Gist.</p>
@@ -1107,8 +1342,10 @@
                   <button id="btn-force-sync" class="btn btn-primary btn-sm">Sync Now</button>
                 </div>
               </div>
-              <p id="sync-last-time-label" class="sync-timestamp-footer" style="margin-bottom: 16px;">Last synced: Never</p>
-              <p id="sync-connection-summary" class="section-description" role="status">Connect once to sync across devices seamlessly.</p>
+              <p id="sync-last-time-label" class="sync-timestamp-footer" style="margin-bottom: 16px;">Last synced: Never
+              </p>
+              <p id="sync-connection-summary" class="section-description" role="status">Connect once to sync across
+                devices seamlessly.</p>
 
               <!-- Expandable Accordion for PAT & Gist Credentials -->
               <details id="sync-configuration" class="quiet-options credentials-accordion" style="margin-top: 20px;">
@@ -1116,12 +1353,14 @@
                 <div class="connection-fields" style="padding-top: 14px;">
                   <div class="form-group">
                     <label for="settings-pat" class="input-label">GitHub Personal Access Token (PAT)</label>
-                    <input type="password" id="settings-pat" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Paste your GitHub token">
+                    <input type="password" id="settings-pat" autocomplete="off" spellcheck="false" autocapitalize="none"
+                      placeholder="Paste your GitHub token">
                     <small class="help-text">Requires <code>gist</code> scope to create or update private gists.</small>
                   </div>
                   <div class="form-group">
                     <label for="settings-gist-id" class="input-label">Gist ID</label>
-                    <input type="text" id="settings-gist-id" placeholder="Gist ID, Gist URL, or leave blank to create new">
+                    <input type="text" id="settings-gist-id"
+                      placeholder="Gist ID, Gist URL, or leave blank to create new">
                   </div>
                   <label class="remember-token" style="display: flex; align-items: center; gap: 8px; margin: 12px 0;">
                     <input type="checkbox" id="settings-remember-token" checked="">
@@ -1135,7 +1374,8 @@
                     <div class="connection-tools" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
                       <button id="btn-validate-token" class="btn btn-secondary btn-sm">Verify Token</button>
                       <button id="btn-create-gist" class="btn btn-secondary btn-sm">Create Gist</button>
-                      <button type="button" id="btn-disconnect-sync" class="btn btn-secondary btn-sm">Disconnect</button>
+                      <button type="button" id="btn-disconnect-sync"
+                        class="btn btn-secondary btn-sm">Disconnect</button>
                     </div>
                     <div id="sync-console-log" class="sync-log-terminal hidden"></div>
                   </details>
@@ -1146,21 +1386,31 @@
         </div>
 
         <div class="app-version-footer">
-          <p>anamnesis · A little, every day.</p>
+          <p>koto · A little, every day.</p>
         </div>
       </section>
+
+      <!-- VIEW 6: KANJI LAB (WaniKani-style Radicals -> Kanji -> Vocab) -->
+      <section id="view-kanji" class="app-view" aria-label="Kanji Lab"></section>
+
+      <!-- VIEW 7: ROADMAP (JLPT N5 -> N3 Grammar + XP & Skill Tracks) -->
+      <section id="view-roadmap" class="app-view" aria-label="Grammar Roadmap"></section>
 
     </main>
 
     <!-- Unified Add Cards / Import Modal Dialog (Triggered from + Add Cards in sidebar) -->
-    <div id="add-cards-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="add-cards-modal-title">
+    <div id="add-cards-modal" class="modal-overlay hidden" role="dialog" aria-modal="true"
+      aria-labelledby="add-cards-modal-title">
       <div class="modal-content card-panel add-cards-modal-content">
         <div class="add-cards-modal-header">
           <div class="modal-tabs-pill-group" role="tablist">
-            <button type="button" id="modal-tab-quick-add" class="modal-tab-btn active" role="tab" aria-selected="true">Quick Add</button>
-            <button type="button" id="modal-tab-import-file" class="modal-tab-btn" role="tab" aria-selected="false">Import &amp; Starters</button>
+            <button type="button" id="modal-tab-quick-add" class="modal-tab-btn active" role="tab"
+              aria-selected="true">Quick Add</button>
+            <button type="button" id="modal-tab-import-file" class="modal-tab-btn" role="tab"
+              aria-selected="false">Import &amp; Starters</button>
           </div>
-          <button type="button" id="btn-close-add-modal" class="btn-text modal-close-btn" title="Close" aria-label="Close dialog">✕</button>
+          <button type="button" id="btn-close-add-modal" class="btn-text modal-close-btn" title="Close"
+            aria-label="Close dialog">✕</button>
         </div>
 
         <!-- Panel 1: Quick Add -->
@@ -1176,7 +1426,8 @@
           </div>
           <div class="form-group">
             <label for="modal-quick-deck" class="input-label">Deck</label>
-            <input type="text" id="modal-quick-deck" placeholder="e.g. Japanese" value="Default" list="deck-suggestions">
+            <input type="text" id="modal-quick-deck" placeholder="e.g. Japanese" value="Default"
+              list="deck-suggestions">
           </div>
           <details class="quiet-options">
             <summary>Add a hint or notes</summary>
@@ -1191,8 +1442,8 @@
               </div>
             </div>
           </details>
-          <div class="modal-buttons" style="margin-top: 16px;">
-            <button type="button" id="btn-modal-save-card" class="btn btn-primary" style="width: 100%; justify-content: center;">Save Flashcard</button>
+          <div class="modal-buttons modal-buttons-full">
+            <button type="button" id="btn-modal-save-card" class="btn btn-primary btn-full">Save Flashcard</button>
           </div>
         </div>
 
@@ -1248,21 +1499,25 @@
         <h3 id="practice-modal-title" style="display: flex; align-items: center; gap: 8px;">
           <span></span> Practice Mode
         </h3>
-        <p id="practice-modal-message" style="margin: 10px 0 14px 0; color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5;">
+        <p id="practice-modal-message"
+          style="margin: 10px 0 14px 0; color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5;">
           Do you want this practice session to count towards your <strong>FSRS spaced repetition</strong> scheduling?
         </p>
-        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 18px; font-size: 0.82rem; line-height: 1.45; color: var(--text-secondary);">
+        <div
+          style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 18px; font-size: 0.82rem; line-height: 1.45; color: var(--text-secondary);">
           <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;"> Recommendation:</strong>
-          Choose <strong>Practice Only</strong> for new word acquisition or rapid drilling to avoid distorting your memory stability, difficulty, and review intervals.
+          Choose <strong>Practice Only</strong> for new word acquisition or rapid drilling to avoid distorting your
+          memory stability, difficulty, and review intervals.
         </div>
         <div class="modal-buttons" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
           <button id="btn-practice-only" class="btn btn-primary" style="width: 100%; justify-content: center;">
-             Practice Only (Keep FSRS Untouched)
+            Practice Only (Keep FSRS Untouched)
           </button>
           <button id="btn-practice-fsrs" class="btn btn-secondary" style="width: 100%; justify-content: center;">
-             Count Towards FSRS Data
+            Count Towards FSRS Data
           </button>
-          <button id="btn-practice-cancel" class="btn btn-text" style="width: 100%; justify-content: center; margin-top: 4px;">
+          <button id="btn-practice-cancel" class="btn btn-text"
+            style="width: 100%; justify-content: center; margin-top: 4px;">
             Cancel
           </button>
         </div>
@@ -1285,7 +1540,8 @@
     </div>
 
     <!-- App Introduction & Onboarding Tour Modal -->
-    <div id="intro-tour-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="intro-tour-title">
+    <div id="intro-tour-modal" class="modal-overlay hidden" role="dialog" aria-modal="true"
+      aria-labelledby="intro-tour-title">
       <div class="modal-content card-panel intro-tour-panel">
         <div class="intro-tour-header">
           <div class="intro-step-badge" id="intro-step-badge">
@@ -1300,7 +1556,7 @@
         <div class="intro-hero-wrap" id="intro-hero-wrap"></div>
 
         <div class="intro-body-wrap">
-          <h3 id="intro-tour-title" class="intro-title">Welcome to anamnesis</h3>
+          <h3 id="intro-tour-title" class="intro-title">Welcome to Koto</h3>
           <div id="intro-tour-body" class="intro-body"></div>
         </div>
 
@@ -1428,7 +1684,8 @@
                     <span class="format-badge">CSV</span>
                     <strong>Standard CSV</strong>
                   </div>
-                  <p class="format-card-desc">Clean cards file with folder, deck, front, back, sub-text, and notes. Compatible with spreadsheets and other apps.</p>
+                  <p class="format-card-desc">Clean cards file with folder, deck, front, back, sub-text, and notes.
+                    Compatible with spreadsheets and other apps.</p>
                 </div>
               </label>
 
@@ -1439,7 +1696,8 @@
                     <span class="format-badge">FSRS</span>
                     <strong>Full Backup CSV (with FSRS stats)</strong>
                   </div>
-                  <p class="format-card-desc">Includes memory stability, difficulty, review intervals, lapses, and repetition counters.</p>
+                  <p class="format-card-desc">Includes memory stability, difficulty, review intervals, lapses, and
+                    repetition counters.</p>
                 </div>
               </label>
 
@@ -1450,7 +1708,8 @@
                     <span class="format-badge">JSON</span>
                     <strong>Complete JSON Archive</strong>
                   </div>
-                  <p class="format-card-desc">Lossless JSON dataset including internal timestamps, identifiers, and scheduling parameters.</p>
+                  <p class="format-card-desc">Lossless JSON dataset including internal timestamps, identifiers, and
+                    scheduling parameters.</p>
                 </div>
               </label>
             </div>
@@ -1477,7 +1736,9 @@
         <!-- Dialog Header -->
         <div class="picker-modal-header">
           <div class="picker-modal-title-row">
-            <svg class="picker-window-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <svg class="picker-window-icon" viewBox="0 0 24 24">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
             <h3 id="picker-modal-title">Select Collection or Destination</h3>
           </div>
           <button id="btn-close-picker-modal" class="btn-text modal-close-btn" title="Close">✕</button>
@@ -1487,13 +1748,22 @@
         <div class="picker-toolbar-row">
           <div class="picker-nav-btns">
             <button id="btn-picker-back" class="btn-explorer-nav" title="Back" disabled="">
-              <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              <svg viewBox="0 0 24 24">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
             </button>
             <button id="btn-picker-forward" class="btn-explorer-nav" title="Forward" disabled="">
-              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <svg viewBox="0 0 24 24">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
             </button>
             <button id="btn-picker-up" class="btn-explorer-nav" title="Up to Parent Folder" disabled="">
-              <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+              <svg viewBox="0 0 24 24">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
             </button>
           </div>
 
@@ -1504,7 +1774,10 @@
           </div>
 
           <div class="picker-search-wrap">
-            <svg class="search-icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <svg class="search-icon-svg" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
             <input type="text" id="picker-search-input" placeholder="Search all collections...">
           </div>
         </div>
@@ -1512,15 +1785,24 @@
         <!-- Picker Actions Ribbon (New Folder, New Deck, Export) -->
         <div class="picker-ribbon-actions">
           <button id="btn-picker-new-deck" class="btn-command">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <svg viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
             <span>New Deck</span>
           </button>
           <button id="btn-picker-new-folder" class="btn-command">
-            <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <svg viewBox="0 0 24 24">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
             <span>New Folder</span>
           </button>
           <button id="btn-picker-export" class="btn-command" title="Export Current Folder or Collection">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
             <span>Export</span>
           </button>
         </div>
@@ -1573,4 +1855,6 @@
 
 
 
-</body></html>
+</body>
+
+</html>

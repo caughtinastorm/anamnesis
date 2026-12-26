@@ -387,7 +387,7 @@ function applyTheme(theme) {
     : theme;
   document.documentElement.setAttribute("data-theme", effective);
   const meta = document.querySelector("meta[name='theme-color']");
-  if (meta) meta.setAttribute("content", effective === "dark" ? "#17201b" : "#f6f7f3");
+  if (meta) meta.setAttribute("content", effective === "dark" ? "#111214" : "#F7F6F2");
 }
 
 

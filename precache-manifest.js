@@ -1,4 +1,4 @@
-self.APP_RELEASE = "dev-e261365faba82149";
+self.APP_RELEASE = "dev-159920cebc7c9a66";
 self.APP_ASSETS = [
   "./",
   "./index.html",
@@ -41,11 +41,16 @@ self.APP_ASSETS = [
   "./js/explorer-actions.js",
   "./js/explorer-state.js",
   "./js/explorer.js",
+  "./js/grammar-data.js",
   "./js/import.js",
   "./js/intro.js",
+  "./js/kanji-data.js",
+  "./js/kanji-lab.js",
   "./js/minimal-ui.js",
   "./js/picker.js",
   "./js/presets.js",
+  "./js/roadmap.js",
+  "./js/romaji.js",
   "./js/services/anki-import.js",
   "./js/services/http.js",
   "./js/services/preferences.js",
@@ -59,6 +64,7 @@ self.APP_ASSETS = [
   "./js/ui.js",
   "./js/utils.js",
   "./js/workers/anki-import.js",
+  "./js/xp.js",
   "./style.css",
   "./sync.js",
   "./vendor/fflate.js",

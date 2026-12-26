@@ -371,6 +371,7 @@ export function setSyncStateIndicator(state_) {
   const sidebarDot = document.getElementById("sidebar-sync-dot");
   const sidebarText = document.getElementById("sidebar-sync-status");
   const syncCardDot = document.getElementById("sync-card-dot");
+  const mobileSyncDot = document.getElementById("mobile-sync-dot");
 
   const dotClass = state_ === "synced" ? "synced" : (state_ === "syncing" ? "syncing" : (state_ === "failed" ? "failed" : ""));
   if (sidebarDot) {
@@ -379,9 +380,12 @@ export function setSyncStateIndicator(state_) {
   if (syncCardDot) {
     syncCardDot.className = `status-indicator-dot ${dotClass}`;
   }
+  if (mobileSyncDot) {
+    mobileSyncDot.className = `status-indicator-dot ${dotClass}`;
+  }
   if (sidebarText) {
-    const labels = { synced: "Synced", syncing: "Syncing...", failed: "Sync Error", offline: "Offline" };
-    sidebarText.textContent = labels[state_] || "On this device";
+    const labels = { synced: "Synced", syncing: "Syncing…", failed: "Error", offline: "Offline" };
+    sidebarText.textContent = labels[state_] || "Local";
   }
 }
 

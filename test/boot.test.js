@@ -17,7 +17,7 @@ try {
     await import('../app.js');
     document.dispatchEvent(new window.Event('DOMContentLoaded'));
     const { state } = await import('../js/state.js');
-    for (let i = 0; i < 100 && state.allCards.length < 104; i++) await new Promise(resolve => setTimeout(resolve, 10));
+    for (let i = 0; i < 100 && (state.allCards.length < 104 || document.getElementById('stat-total-count').textContent === '0'); i++) await new Promise(resolve => setTimeout(resolve, 10));
     assert.ok(state.allCards.length >= 104, 'Starter cards should load');
     assert.deepEqual(errors, []);
     assert.ok(document.getElementById('view-review').classList.contains('active'));

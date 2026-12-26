@@ -55,6 +55,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid port.');
   const rootDir = !process.argv.includes('--dev') && existsSync(path.join(appRoot, 'dist/index.html')) ? path.join(appRoot, 'dist') : appRoot;
   const server = createStaticServer({ rootDir });
-  server.listen(port, '127.0.0.1', () => console.log(`anamnesis at http://127.0.0.1:${port}`));
+  server.listen(port, '127.0.0.1', () => console.log(`Koto at http://127.0.0.1:${port}`));
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => server.close(() => process.exit(0)));
 }

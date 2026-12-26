@@ -1,13 +1,56 @@
 import { cardState, selectionState } from './state.js';
-import { getCardDeck, getCardFolder, escapeHTML, matchesDeckSelection, formatDeckSelectionLabel } from './utils.js';
-import { isCardDue, isCardNew, getTargetRetention } from '../fsrs.js';
-import { switchView, showToast, showModal } from './ui.js';
+import { getCardDeck, getCardFolder, escapeHTML, matchesDeckSelection, formatDeckSelectionLabel, generateUUID } from './utils.js';
+import { isCardDue, isCardNew, createDefaultFSRSStats } from '../fsrs.js';
+import { switchView, showToast } from './ui.js';
 import { initSettingsTabs, initSectionTabs } from './tabs.js';
 import { calculateStreak } from './dashboard.js';
 import * as db from '../db.js';
 
 const DECK_PAGE_SIZE = 40;
 let deckLimit = DECK_PAGE_SIZE;
+
+/**
+ * Converts a selection key ("all", "folder:X", "deck:F / D", "deck:D")
+ * into { folder, deck } args matching openExportModal(folder, deck).
+ */
+function parseSelectionToFolderDeck(selection = 'all') {
+  if (!selection || selection === 'all') return { folder: undefined, deck: undefined };
+  if (selection.startsWith('folder:')) return { folder: selection.slice(7), deck: 'all' };
+  const raw = selection.startsWith('deck:') ? selection.slice(5) : selection;
+  const parts = raw.split(' / ');
+  if (parts.length > 1) return { folder: parts[0], deck: parts.slice(1).join(' / ') };
+  return { folder: '', deck: raw };
+}
+
+/**
+ * Classifies a card's mastery state accurately for deck progress bars.
+ */
+function classifyCardMastery(card) {
+  if (isCardNew(card)) return 'new';
+  const stats = card.fsrs_stats;
+  if (stats && stats.state >= 2 && Number(stats.stability || 0) >= 21) return 'mastered';
+  return 'learning';
+}
+
+/**
+ * Collects unique deck display labels from active cards.
+ */
+function collectDeckLabels() {
+  const decks = new Map();
+  for (const card of cardState.allCards) {
+    if (card.deleted) continue;
+    const folder = getCardFolder(card);
+    const deck = getCardDeck(card);
+    const label = folder ? `${folder} / ${deck}` : deck;
+    decks.set(`deck:${label}`, { label, folder, deck });
+  }
+  return [...decks.entries()].sort((a, b) => a[1].label.localeCompare(b[1].label));
+}
+
+function closeAllDropdowns() {
+  document.querySelectorAll('.deck-overflow-menu, .hero-deck-dropdown').forEach(m => m.classList.add('hidden'));
+  document.getElementById('btn-hero-deck-pill')?.setAttribute('aria-expanded', 'false');
+}
 
 /**
  * Updates the Center Stage Hero Card Stack on the Today view.
@@ -38,15 +81,13 @@ export function updateMinimalHome() {
     labelEl.textContent = due === 0 ? "You're all caught up" : (due === 1 ? 'card ready' : 'cards ready');
   }
 
-  // 2. Breakdown Line (e.g. 84 new · 20 review · ~12 min)
+  // 2. Breakdown Line (e.g. 80 new · 7 review · ~13 min)
   const estMinutes = Math.max(1, Math.round(due * 0.15));
   const breakdownEl = document.getElementById('today-breakdown-line');
   if (breakdownEl) {
-    if (due === 0) {
-      breakdownEl.textContent = 'All scheduled reviews completed for today';
-    } else {
-      breakdownEl.textContent = `${newCount} new · ${reviewCount} review · ~${estMinutes} min`;
-    }
+    breakdownEl.textContent = due === 0
+      ? 'All scheduled reviews completed for today'
+      : `${newCount} new · ${reviewCount} review · ~${estMinutes} min`;
   }
 
   // 3. Primary Start Button
@@ -55,14 +96,14 @@ export function updateMinimalHome() {
     startBtn.classList.toggle('hidden', due === 0);
   }
 
-  // 4. Secondary Action (Cram / Practice)
+  // 4. Secondary Action (Practice)
   const practiceBtn = document.getElementById('btn-force-review');
   if (practiceBtn) {
     const slot = document.getElementById(due ? 'practice-secondary-slot' : 'today-primary-actions');
     if (slot && practiceBtn.parentElement !== slot) slot.append(practiceBtn);
     practiceBtn.classList.toggle('btn-primary', due === 0);
     practiceBtn.classList.toggle('btn-text-quiet', due > 0);
-    practiceBtn.textContent = due === 0 ? 'Practice a little now' : 'Cram / Practice all cards without affecting schedule';
+    practiceBtn.textContent = due === 0 ? 'Practice a little now' : 'Practice all cards without affecting schedule';
   }
 
   // 5. Deck Switcher Pill Label
@@ -76,40 +117,28 @@ export function updateMinimalHome() {
   const streakEl = document.getElementById('today-streak-count');
   const totalLibraryEl = document.getElementById('today-total-library');
 
-  // Query review history from DB/local data asynchronously
-  try {
-    if (typeof db.getReviewHistory === 'function') {
-      db.getReviewHistory().then(history => {
-        const todayKey = new Date().toISOString().slice(0, 10);
-        const reviewedToday = (history && history[todayKey]) || 0;
-        const streakDays = calculateStreak(history || {});
-
-        if (todayReviewedEl) todayReviewedEl.textContent = String(reviewedToday);
-        if (streakEl) streakEl.textContent = `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`;
-      }).catch(() => {});
-    }
-  } catch (err) {
-    // Graceful fallback
+  if (typeof db.getReviewHistory === 'function') {
+    db.getReviewHistory().then(history => {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const reviewedToday = (history && history[todayKey]) || 0;
+      const streakDays = calculateStreak(history || {});
+      if (todayReviewedEl) todayReviewedEl.textContent = String(reviewedToday);
+      if (streakEl) streakEl.textContent = `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`;
+    }).catch(() => {});
   }
 
   const totalCards = cardState.allCards.filter(c => !c.deleted).length;
   if (totalLibraryEl) totalLibraryEl.textContent = String(totalCards);
 
-  // 7. Sync Native Select & Dropdown Menu
+  // 7. Sync Native Select & Custom Dropdown Menu
   const select = document.getElementById('today-deck-select');
   if (select) {
-    const decks = new Map();
-    for (const card of cardState.allCards) {
-      if (card.deleted) continue;
-      const folder = getCardFolder(card), deck = getCardDeck(card);
-      const name = folder ? `${folder} / ${deck}` : deck;
-      decks.set(`deck:${name}`, name);
-    }
-    select.replaceChildren();
-    const choices = [['all', 'All Decks'], ...[...decks].sort((a,b) => a[1].localeCompare(b[1]))];
+    const deckEntries = collectDeckLabels();
+    const choices = [['all', 'All Decks'], ...deckEntries.map(([key, info]) => [key, info.label])];
     if (!choices.some(([value]) => value === currentSelection)) {
       choices.push([currentSelection, currentSelection.replace(/^(deck|folder):/, '')]);
     }
+    select.replaceChildren();
     for (const [value, name] of choices) {
       const option = document.createElement('option');
       option.value = value;
@@ -117,14 +146,12 @@ export function updateMinimalHome() {
       select.append(option);
     }
     select.value = currentSelection;
-
-    // Render custom dropdown items
     renderHeroDeckDropdown(choices, currentSelection);
   }
 }
 
 /**
- * Renders custom Notion-style dropdown items for the Today deck switcher.
+ * Renders custom dropdown items for the Today deck switcher.
  */
 function renderHeroDeckDropdown(choices, currentSelection) {
   const dropdown = document.getElementById('hero-deck-dropdown-menu');
@@ -132,13 +159,13 @@ function renderHeroDeckDropdown(choices, currentSelection) {
 
   dropdown.replaceChildren();
 
-  // Precompute due count map in single pass O(N)
   const dueCounts = new Map();
   let totalDue = 0;
   for (const c of cardState.allCards) {
     if (c.deleted || !isCardDue(c)) continue;
     totalDue++;
-    const folder = getCardFolder(c), deck = getCardDeck(c);
+    const folder = getCardFolder(c);
+    const deck = getCardDeck(c);
     const key = `deck:${folder ? `${folder} / ${deck}` : deck}`;
     dueCounts.set(key, (dueCounts.get(key) || 0) + 1);
   }
@@ -147,16 +174,14 @@ function renderHeroDeckDropdown(choices, currentSelection) {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'dropdown-deck-item';
-    if (value === currentSelection) item.style.fontWeight = '600';
+    if (value === currentSelection) item.classList.add('active');
 
     const count = value === 'all' ? totalDue : (dueCounts.get(value) || 0);
-
-    item.innerHTML = `<span>${escapeHTML(name)}</span><span class="count-tag" style="margin-left: auto; font-size: 11px; color: var(--text-tertiary);">${count} due</span>`;
+    item.innerHTML = `<span>${escapeHTML(name)}</span><span class="count-tag">${count} due</span>`;
     item.addEventListener('click', async () => {
       const { setActiveDeckSelection } = await import('./dashboard.js');
       setActiveDeckSelection(value);
-      dropdown.classList.add('hidden');
-      document.getElementById('btn-hero-deck-pill')?.setAttribute('aria-expanded', 'false');
+      closeAllDropdowns();
     });
     dropdown.appendChild(item);
   }
@@ -172,7 +197,8 @@ export function renderSimpleDecks() {
   const grouped = new Map();
   for (const card of cardState.allCards) {
     if (card.deleted) continue;
-    const folder = getCardFolder(card), deck = getCardDeck(card);
+    const folder = getCardFolder(card);
+    const deck = getCardDeck(card);
     const key = `${folder}\0${deck}`;
     if (!grouped.has(key)) grouped.set(key, { folder, deck, cards: [] });
     grouped.get(key).cards.push(card);
@@ -180,7 +206,8 @@ export function renderSimpleDecks() {
 
   list.replaceChildren();
   const query = document.getElementById('simple-deck-search')?.value.trim().toLocaleLowerCase() || '';
-  const decks = [...grouped.values()].filter(group => `${group.folder} ${group.deck}`.toLocaleLowerCase().includes(query))
+  const decks = [...grouped.values()]
+    .filter(group => `${group.folder} ${group.deck}`.toLocaleLowerCase().includes(query))
     .sort((a, b) => a.deck.localeCompare(b.deck) || a.folder.localeCompare(b.folder));
 
   const count = document.getElementById('simple-deck-count');
@@ -197,20 +224,20 @@ export function renderSimpleDecks() {
   for (const group of decks.slice(0, deckLimit)) {
     const due = group.cards.filter(c => isCardDue(c));
     totalDueInLibrary += due.length;
+
     let masteredCount = 0;
     let learningCount = 0;
-
     for (const c of group.cards) {
-      if (c.fsrs_stats) {
-        if (c.fsrs_stats.stability > 21) masteredCount++;
-        else learningCount++;
-      }
+      const bucket = classifyCardMastery(c);
+      if (bucket === 'mastered') masteredCount++;
+      else if (bucket === 'learning') learningCount++;
     }
 
     const total = group.cards.length || 1;
     const pctMastered = Math.round((masteredCount / total) * 100);
     const pctLearning = Math.round((learningCount / total) * 100);
     const pctNew = Math.max(0, 100 - pctMastered - pctLearning);
+    const selectionKey = `deck:${group.folder ? `${group.folder} / ` : ''}${group.deck}`;
 
     const cardEl = document.createElement('article');
     cardEl.className = 'simple-deck-row';
@@ -222,7 +249,7 @@ export function renderSimpleDecks() {
             <span>${group.folder ? escapeHTML(group.folder) + ' · ' : ''}${group.cards.length} ${group.cards.length === 1 ? 'card' : 'cards'}</span>
           </button>
         </div>
-        <div class="deck-menu-anchor" style="position: relative;">
+        <div class="deck-menu-anchor">
           <button type="button" class="btn-icon-overflow deck-row-menu-btn" title="Deck options" aria-label="Deck options">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
               <circle cx="5" cy="12" r="2"></circle>
@@ -239,7 +266,6 @@ export function renderSimpleDecks() {
         </div>
       </div>
 
-      <!-- Thin Horizontal Mastery Bar -->
       <div class="mastery-bar-container" title="${pctMastered}% Mastered, ${pctLearning}% Learning, ${pctNew}% New">
         <div class="mastery-segment mastered" style="width: ${pctMastered}%;"></div>
         <div class="mastery-segment learning" style="width: ${pctLearning}%;"></div>
@@ -247,7 +273,7 @@ export function renderSimpleDecks() {
       </div>
 
       <div class="deck-card-bottom">
-        <span class="deck-due deck-due-pill ${due.length ? 'terracotta' : 'sage'}">${due.length ? due.length + ' ready' : 'Up to date'}</span>
+        <span class="deck-due deck-due-pill ${due.length ? 'terracotta' : 'sage'}">${due.length ? `${due.length} ready` : 'Up to date'}</span>
         <button type="button" class="btn ${due.length ? 'btn-primary' : 'btn-secondary'} deck-study">
           ${due.length ? 'Study' : 'Practice'}
           <span class="sr-only"> ${escapeHTML(group.deck)}</span>
@@ -255,70 +281,82 @@ export function renderSimpleDecks() {
       </div>
     `;
 
-    // Click on card title opens the card browser filtered to this deck
     cardEl.querySelector('.deck-open').addEventListener('click', async () => {
       const { setBrowserDeckSelection } = await import('./browser.js');
       const { switchDecksTab } = await import('./explorer.js');
-      setBrowserDeckSelection(`deck:${group.folder ? group.folder + ' / ' : ''}${group.deck}`);
+      setBrowserDeckSelection(selectionKey);
       switchDecksTab('tab-browser');
     });
 
-    // Study Button Starts Review
     cardEl.querySelector('.deck-study').addEventListener('click', async () => {
       const { startStudySession } = await import('./study.js');
       switchView('view-review');
-      startStudySession(!due.length, due.length ? due : group.cards, group.deck, due.length ? true : false);
+      startStudySession(!due.length, due.length ? due : group.cards, group.deck, Boolean(due.length));
     });
 
-    // Deck Card Menu
     const menuBtn = cardEl.querySelector('.deck-row-menu-btn');
     const menuDropdown = cardEl.querySelector('.deck-overflow-menu');
     menuBtn?.addEventListener('click', e => {
       e.stopPropagation();
-      document.querySelectorAll('.deck-overflow-menu').forEach(m => {
-        if (m !== menuDropdown) m.classList.add('hidden');
-      });
-      menuDropdown?.classList.toggle('hidden');
+      const willOpen = menuDropdown?.classList.contains('hidden');
+      closeAllDropdowns();
+      if (willOpen) menuDropdown?.classList.remove('hidden');
     });
 
-    // Add Cards to this deck
     cardEl.querySelector('.deck-action-add')?.addEventListener('click', () => {
-      menuDropdown?.classList.add('hidden');
-      openAddCardModal(`deck:${group.folder ? group.folder + ' / ' : ''}${group.deck}`);
+      closeAllDropdowns();
+      openAddCardModal(selectionKey);
     });
 
-    // Export Deck
     cardEl.querySelector('.deck-action-export')?.addEventListener('click', async () => {
-      menuDropdown?.classList.add('hidden');
+      closeAllDropdowns();
       const { openExportModal } = await import('./explorer-actions.js');
-      openExportModal(`deck:${group.folder ? group.folder + ' / ' : ''}${group.deck}`);
+      openExportModal(group.folder, group.deck);
     });
 
-    // Rename Deck
     cardEl.querySelector('.deck-action-rename')?.addEventListener('click', async () => {
-      menuDropdown?.classList.add('hidden');
-      const { executeRenameDeck } = await import('./explorer-actions.js');
-      executeRenameDeck(group.deck, group.folder);
+      closeAllDropdowns();
+      const { promptRenameDeck } = await import('./explorer-actions.js');
+      promptRenameDeck(group.folder, group.deck);
     });
 
-    // Delete Deck
     cardEl.querySelector('.deck-action-delete')?.addEventListener('click', async () => {
-      menuDropdown?.classList.add('hidden');
-      const { executeDeleteDeck } = await import('./explorer-actions.js');
-      executeDeleteDeck(group.deck, group.folder);
+      closeAllDropdowns();
+      const { promptDeleteDeck } = await import('./explorer-actions.js');
+      promptDeleteDeck(group.folder, group.deck, group.cards.length);
     });
 
     list.append(cardEl);
   }
 
-  // Update Library Header Total Due Count
   const totalDueEl = document.getElementById('library-total-due-count');
   if (totalDueEl) totalDueEl.textContent = String(totalDueInLibrary);
 
   if (!decks.length) {
     list.innerHTML = query
-      ? '<div class="simple-list-empty"><h3>No matching decks</h3><p>Try another deck or folder name.</p></div>'
+      ? '<div class="simple-list-empty"><h3>No matching decks.</h3><p>Try another deck or folder name.</p></div>'
       : '<div class="simple-list-empty"><h3>A home for your knowledge</h3><p>Add your first card to create a deck.</p><button type="button" class="btn btn-primary" data-open-add>Add a card</button></div>';
+  }
+}
+
+/**
+ * Populates the destination selector inside the Add Cards modal.
+ */
+function populateModalImportDestinations() {
+  const select = document.getElementById('modal-import-dest-select');
+  if (!select) return;
+  const entries = collectDeckLabels();
+  select.replaceChildren();
+  const def = document.createElement('option');
+  def.value = 'Default';
+  def.textContent = 'Default Deck';
+  select.append(def);
+  for (const [, info] of entries) {
+    if (info.label === 'Default') continue;
+    const opt = document.createElement('option');
+    opt.value = info.label;
+    opt.textContent = info.label;
+    select.append(opt);
   }
 }
 
@@ -327,12 +365,9 @@ export function renderSimpleDecks() {
  */
 export function openAddCardModal(defaultDeck = 'Default') {
   const modal = document.getElementById('add-cards-modal');
-  if (!modal) {
-    // Fallback: switch to tab-add in decks
-    switchView('view-decks');
-    document.getElementById('deck-tab-add')?.click();
-    return;
-  }
+  if (!modal) return;
+
+  populateModalImportDestinations();
 
   const deckInput = document.getElementById('modal-quick-deck');
   if (deckInput) deckInput.value = defaultDeck.replace(/^deck:/, '');
@@ -341,18 +376,92 @@ export function openAddCardModal(defaultDeck = 'Default') {
   document.getElementById('modal-quick-front')?.focus();
 }
 
+function closeAddCardModal() {
+  document.getElementById('add-cards-modal')?.classList.add('hidden');
+}
+
+/**
+ * Initializes segmented controls in Preferences with the real HTML data attributes
+ * and syncs their initial active state from localStorage.
+ */
+function initPreferencesSegmentedControls() {
+  const capSelect = document.getElementById('settings-review-cap');
+  const capButtons = [...document.querySelectorAll('#segmented-review-cap .segmented-btn')];
+  const savedCap = localStorage.getItem('app-review-cap') ?? '10';
+
+  const syncCapButtons = value => {
+    const matched = capButtons.some(btn => btn.getAttribute('data-cap') === value);
+    capButtons.forEach(btn => {
+      const cap = btn.getAttribute('data-cap');
+      btn.classList.toggle('active', matched ? cap === value : cap === 'custom');
+    });
+  };
+  syncCapButtons(savedCap);
+
+  capButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.getAttribute('data-cap');
+      if (!val || val === 'custom') {
+        capSelect?.classList.remove('sr-only');
+        capSelect?.focus();
+        syncCapButtons('custom');
+        return;
+      }
+      capSelect?.classList.add('sr-only');
+      syncCapButtons(val);
+      if (capSelect) {
+        capSelect.value = val;
+        capSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
+
+  capSelect?.addEventListener('change', () => syncCapButtons(capSelect.value));
+
+  const sizeButtons = [...document.querySelectorAll('#segmented-font-size .segmented-btn')];
+  const savedSize = localStorage.getItem('app-card-size') || 'comfortable';
+  document.documentElement.setAttribute('data-card-size', savedSize);
+
+  const syncSizeButtons = size => {
+    sizeButtons.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-size') === size));
+  };
+  syncSizeButtons(savedSize);
+
+  sizeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const size = btn.getAttribute('data-size');
+      if (!size) return;
+      document.documentElement.setAttribute('data-card-size', size);
+      localStorage.setItem('app-card-size', size);
+      syncSizeButtons(size);
+    });
+  });
+
+  const retentionSlider = document.getElementById('settings-target-retention');
+  const workloadPreview = document.getElementById('retention-workload-preview');
+  if (retentionSlider && workloadPreview) {
+    const updatePreview = () => {
+      const val = parseInt(retentionSlider.value, 10);
+      const minEst = Math.round(10 + (val - 80) * 0.8);
+      workloadPreview.textContent = `~${Math.max(5, minEst)} min/day`;
+    };
+    retentionSlider.addEventListener('input', updatePreview);
+    updatePreview();
+  }
+}
+
 /**
  * Initializes the Modern Editorial UI listeners and controls.
  */
 export function initMinimalUI() {
   initSettingsTabs();
   initSectionTabs();
+  initPreferencesSegmentedControls();
 
   // Close dropdowns on outside click
   document.addEventListener('click', e => {
     if (!e.target.closest('.deck-pill-wrapper') && !e.target.closest('.deck-menu-anchor') && !e.target.closest('.library-btn-dropdown-wrap')) {
-      document.querySelectorAll('.deck-overflow-menu, .hero-deck-dropdown').forEach(m => m.classList.add('hidden'));
-      document.getElementById('btn-hero-deck-pill')?.setAttribute('aria-expanded', 'false');
+      closeAllDropdowns();
     }
   });
 
@@ -378,30 +487,39 @@ export function initMinimalUI() {
 
   // Hero Overflow: Export Deck
   document.getElementById('menu-action-download-deck')?.addEventListener('click', async () => {
-    deckOverflowDropdown?.classList.add('hidden');
+    closeAllDropdowns();
     const { openExportModal } = await import('./explorer-actions.js');
-    openExportModal(selectionState.selectedDeck || 'all');
+    const { folder, deck } = parseSelectionToFolderDeck(selectionState.selectedDeck || 'all');
+    openExportModal(folder, deck);
   });
 
   // Hero Overflow: Reset Progress
   document.getElementById('menu-action-reset-deck')?.addEventListener('click', async () => {
-    deckOverflowDropdown?.classList.add('hidden');
-    const { executeResetCardsFSRS } = await import('./dashboard.js');
-    executeResetCardsFSRS();
+    closeAllDropdowns();
+    const { promptResetCurrentSelectionFSRS } = await import('./dashboard.js');
+    promptResetCurrentSelectionFSRS();
   });
 
-  // Keyboard shortcut: Spacebar starts review on Today
+  // Keyboard shortcuts: Space starts review on Today, Cmd/Ctrl+K or / focuses deck search, Esc closes add modal
   window.addEventListener('keydown', e => {
-    if (e.code === 'Space' && !e.target.matches('input, textarea, select, [contenteditable="true"]')) {
+    if (e.key === 'Escape') {
+      const addModal = document.getElementById('add-cards-modal');
+      if (addModal && !addModal.classList.contains('hidden')) {
+        closeAddCardModal();
+        return;
+      }
+      closeAllDropdowns();
+    }
+    if (e.code === 'Space' && !e.target.matches('input, textarea, select, button, [contenteditable="true"]')) {
       const todayView = document.getElementById('view-review');
       const studyView = document.getElementById('subview-study');
-      if (todayView?.classList.contains('active') && !studyView?.classList.contains('active')) {
+      const anyModalOpen = Boolean(document.querySelector('.modal-overlay:not(.hidden)'));
+      if (!anyModalOpen && todayView?.classList.contains('active') && !studyView?.classList.contains('active')) {
         e.preventDefault();
         document.getElementById('btn-start-review')?.click();
       }
     }
-    // ⌘K or / opens deck search in Library
-    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !e.target.matches('input, textarea, select'))) {
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !e.target.matches('input, textarea, select, [contenteditable="true"]'))) {
       const search = document.getElementById('simple-deck-search');
       if (search) {
         e.preventDefault();
@@ -424,7 +542,7 @@ export function initMinimalUI() {
     renderSimpleDecks();
   });
 
-  // Native select change handler for tests
+  // Native select change handler
   document.getElementById('today-deck-select')?.addEventListener('change', async event => {
     const value = event.target.value;
     const { setActiveDeckSelection } = await import('./dashboard.js');
@@ -434,9 +552,10 @@ export function initMinimalUI() {
   // Library: Study All Button
   document.getElementById('btn-library-study-all')?.addEventListener('click', async () => {
     const { startStudySession } = await import('./study.js');
-    const dueCards = cardState.allCards.filter(c => !c.deleted && isCardDue(c));
+    const allActive = cardState.allCards.filter(c => !c.deleted);
+    const dueCards = allActive.filter(c => isCardDue(c));
     switchView('view-review');
-    startStudySession(dueCards.length === 0, dueCards.length ? dueCards : cardState.allCards.filter(c => !c.deleted), 'All Decks');
+    startStudySession(dueCards.length === 0, dueCards.length ? dueCards : allActive, 'All Decks', dueCards.length > 0);
   });
 
   // Library: + New dropdown toggle
@@ -444,24 +563,21 @@ export function initMinimalUI() {
   const newDropdown = document.getElementById('library-new-dropdown');
   newBtn?.addEventListener('click', e => {
     e.stopPropagation();
-    newDropdown?.classList.toggle('hidden');
+    const willOpen = newDropdown?.classList.contains('hidden');
+    closeAllDropdowns();
+    if (willOpen) newDropdown?.classList.remove('hidden');
   });
 
   document.getElementById('btn-action-new-deck')?.addEventListener('click', async () => {
-    newDropdown?.classList.add('hidden');
-    const { executeCreateNewDeck } = await import('./explorer-actions.js');
-    executeCreateNewDeck();
+    closeAllDropdowns();
+    const { promptCreateDeck } = await import('./explorer-actions.js');
+    promptCreateDeck();
   });
 
   document.getElementById('btn-action-new-folder')?.addEventListener('click', async () => {
-    newDropdown?.classList.add('hidden');
-    const { executeCreateNewFolder } = await import('./explorer-actions.js');
-    executeCreateNewFolder();
-  });
-
-  // Promoted "+ Add Cards" Button in Sidebar opens Modal
-  document.getElementById('btn-sidebar-add-cards')?.addEventListener('click', () => {
-    openAddCardModal();
+    closeAllDropdowns();
+    const { promptCreateFolder } = await import('./explorer-actions.js');
+    promptCreateFolder();
   });
 
   // Return to decks from add tab
@@ -471,14 +587,14 @@ export function initMinimalUI() {
     document.getElementById('deck-tab-collections')?.focus();
   });
 
-  // Global [data-open-add] listener
+  // Global [data-open-add] listener (single source of truth)
   document.addEventListener('click', async event => {
     const add = event.target.closest('[data-open-add]');
     if (!add) return;
     const { isStudyBusy, exitStudySession } = await import('./study.js');
     if (isStudyBusy()) return;
     if (exitStudySession() === false) return;
-    if (add.id === 'btn-sidebar-add-cards') {
+    if (add.id === 'btn-sidebar-add-cards' || add.id === 'btn-mobile-add-cards') {
       openAddCardModal();
       return;
     }
@@ -488,9 +604,10 @@ export function initMinimalUI() {
     document.getElementById('quick-front')?.focus();
   });
 
-  // Close Add Cards Modal
-  document.getElementById('btn-close-add-modal')?.addEventListener('click', () => {
-    document.getElementById('add-cards-modal')?.classList.add('hidden');
+  // Close Add Cards Modal via button or backdrop click
+  document.getElementById('btn-close-add-modal')?.addEventListener('click', closeAddCardModal);
+  document.getElementById('add-cards-modal')?.addEventListener('click', e => {
+    if (e.target.id === 'add-cards-modal') closeAddCardModal();
   });
 
   // Add Cards Modal Tab Switcher: Quick Add | Import File
@@ -499,28 +616,25 @@ export function initMinimalUI() {
   const modalQuickPanel = document.getElementById('modal-quick-add-panel');
   const modalImportPanel = document.getElementById('modal-import-panel');
 
-  modalTabQuick?.addEventListener('click', () => {
-    modalTabQuick.classList.add('active');
-    modalTabImport?.classList.remove('active');
-    modalQuickPanel?.classList.remove('hidden');
-    modalImportPanel?.classList.add('hidden');
-  });
+  const selectModalTab = mode => {
+    const isQuick = mode === 'quick';
+    modalTabQuick?.classList.toggle('active', isQuick);
+    modalTabQuick?.setAttribute('aria-selected', String(isQuick));
+    modalTabImport?.classList.toggle('active', !isQuick);
+    modalTabImport?.setAttribute('aria-selected', String(!isQuick));
+    modalQuickPanel?.classList.toggle('hidden', !isQuick);
+    modalImportPanel?.classList.toggle('hidden', isQuick);
+  };
 
-  modalTabImport?.addEventListener('click', () => {
-    modalTabImport.classList.add('active');
-    modalTabQuick?.classList.remove('active');
-    modalImportPanel?.classList.remove('hidden');
-    modalQuickPanel?.classList.add('hidden');
-  });
+  modalTabQuick?.addEventListener('click', () => selectModalTab('quick'));
+  modalTabImport?.addEventListener('click', () => selectModalTab('import'));
 
   // Dropzone click & drag/drop
   const dropzone = document.getElementById('modal-dropzone');
   const fileInput = document.getElementById('modal-file-input');
 
   dropzone?.addEventListener('click', e => {
-    if (!e.target.closest('#modal-import-dest-select')) {
-      fileInput?.click();
-    }
+    if (!e.target.closest('#modal-import-dest-select')) fileInput?.click();
   });
 
   dropzone?.addEventListener('dragover', e => {
@@ -532,33 +646,31 @@ export function initMinimalUI() {
     dropzone.classList.remove('dragover');
   });
 
-  dropzone?.addEventListener('drop', async e => {
+  dropzone?.addEventListener('drop', e => {
     e.preventDefault();
     dropzone.classList.remove('dragover');
-    if (e.dataTransfer.files?.length) {
-      handleModalImportFile(e.dataTransfer.files[0]);
-    }
+    if (e.dataTransfer.files?.length) handleModalImportFile(e.dataTransfer.files[0]);
   });
 
   fileInput?.addEventListener('change', () => {
     if (fileInput.files?.length) {
       handleModalImportFile(fileInput.files[0]);
+      fileInput.value = '';
     }
   });
 
   // Curated Starter Deck inside Modal
   document.getElementById('btn-modal-load-n5-kanji')?.addEventListener('click', async () => {
     const { loadN5KanjiDeck } = await import('./presets.js');
-    await loadN5KanjiDeck();
-    document.getElementById('add-cards-modal')?.classList.add('hidden');
-    showToast('Loaded JLPT N5 Kanji Deck (104 Cards)!', 'success');
+    await loadN5KanjiDeck({ notify: true });
+    closeAddCardModal();
   });
 
   // Quick Add inside Modal
   document.getElementById('btn-modal-save-card')?.addEventListener('click', async () => {
     const front = document.getElementById('modal-quick-front')?.value.trim();
     const back = document.getElementById('modal-quick-back')?.value.trim();
-    const deck = document.getElementById('modal-quick-deck')?.value.trim() || 'Default';
+    const rawDeck = document.getElementById('modal-quick-deck')?.value.trim() || 'Default';
     const sub = document.getElementById('modal-quick-sub')?.value.trim() || '';
     const desc = document.getElementById('modal-quick-description')?.value.trim() || '';
 
@@ -567,73 +679,31 @@ export function initMinimalUI() {
       return;
     }
 
-    const { saveCard } = await import('../db.js');
+    const { folder, deck } = parseSelectionToFolderDeck(rawDeck);
     const { loadCardsFromDB } = await import('./cards.js');
-    const { generateUUID } = await import('./utils.js');
-
-    await saveCard({
+    await db.saveCard({
       id: generateUUID(),
       front,
       back,
-      deck,
+      folder: folder || '',
+      deck: deck || 'Default',
       sub,
       description: desc,
+      fsrs_stats: createDefaultFSRSStats(),
       last_modified: Date.now()
     });
 
     await loadCardsFromDB();
-    document.getElementById('modal-quick-front').value = '';
-    document.getElementById('modal-quick-back').value = '';
-    document.getElementById('add-cards-modal')?.classList.add('hidden');
-    showToast(`Card added to ${deck}`, 'success');
-  });
-
-  // Preferences: Segmented Review Cap Controls
-  document.querySelectorAll('#segmented-review-cap .segmented-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#segmented-review-cap .segmented-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const val = btn.getAttribute('data-cap-val');
-      const select = document.getElementById('settings-review-cap');
-      if (select && val !== 'custom') {
-        select.value = val;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    });
-  });
-
-  // Preferences: Font Size Controls
-  document.querySelectorAll('#segmented-font-size .segmented-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#segmented-font-size .segmented-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const size = btn.getAttribute('data-font-size');
-      document.documentElement.setAttribute('data-card-size', size);
-      localStorage.setItem('app-card-size', size);
-    });
-  });
-
-  const savedSize = localStorage.getItem('app-card-size') || 'comfortable';
-  document.documentElement.setAttribute('data-card-size', savedSize);
-  document.querySelector(`#segmented-font-size [data-font-size="${savedSize}"]`)?.classList.add('active');
-
-  // Preferences: Target Retention Workload Preview
-  const retentionSlider = document.getElementById('settings-target-retention');
-  const workloadPreview = document.getElementById('retention-workload-preview');
-  if (retentionSlider && workloadPreview) {
-    const updatePreview = () => {
-      const val = parseInt(retentionSlider.value, 10);
-      const minEst = Math.round(10 + (val - 80) * 0.8);
-      workloadPreview.textContent = `~${Math.max(5, minEst)} min/day`;
-    };
-    retentionSlider.addEventListener('input', updatePreview);
-    updatePreview();
-  }
-
-  // Link in Insights to Adjust in Preferences
-  document.getElementById('link-adjust-target')?.addEventListener('click', e => {
-    e.preventDefault();
-    switchView('view-settings');
+    const frontEl = document.getElementById('modal-quick-front');
+    const backEl = document.getElementById('modal-quick-back');
+    const subEl = document.getElementById('modal-quick-sub');
+    const descEl = document.getElementById('modal-quick-description');
+    if (frontEl) frontEl.value = '';
+    if (backEl) backEl.value = '';
+    if (subEl) subEl.value = '';
+    if (descEl) descEl.value = '';
+    closeAddCardModal();
+    showToast(`Card added to ${deck || 'Default'}`, 'success');
   });
 }
 
@@ -643,16 +713,11 @@ export function initMinimalUI() {
 async function handleModalImportFile(file) {
   if (!file) return;
   const destSelect = document.getElementById('modal-import-dest-select');
-  const targetDeck = destSelect?.value === '__new__' ? 'Default' : (destSelect?.value || 'Default');
+  const rawDest = destSelect?.value === '__new__' ? 'Default' : (destSelect?.value || 'Default');
+  const { folder, deck } = parseSelectionToFolderDeck(rawDest);
 
-  showToast(`Parsing ${file.name}...`, 'info');
-  document.getElementById('add-cards-modal')?.classList.add('hidden');
-
-  // Forward to existing import view preview
-  switchView('view-import');
-  const destDeckEl = document.getElementById('import-dest-deck');
-  if (destDeckEl) destDeckEl.value = targetDeck;
-
-  const { processSelectedFile } = await import('./import.js');
-  processSelectedFile(file);
+  closeAddCardModal();
+  const { setImportDestination, processImportFile } = await import('./import.js');
+  setImportDestination(folder || '', deck || 'Default');
+  await processImportFile(file);
 }

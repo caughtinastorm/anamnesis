@@ -173,32 +173,47 @@ function renderIcon(size) {
   const canvas = new Canvas(size);
   const s = size / 32;
 
-  // Background rounded square
+  // Deep obsidian squircle tile
   const pad = 0.5 * s;
-  const radius = 7 * s;
+  const radius = 8 * s;
   canvas.drawRoundedRect(
     pad, pad, size - pad * 2, size - pad * 2, radius,
-    { r1: 28, g1: 29, b1: 34, r2: 11, g2: 12, b2: 16 },
-    { r: 46, g: 48, b: 57 },
-    1 * s
+    { r1: 22, g1: 23, b1: 27, r2: 14, g2: 15, b2: 18 },
+    { r: 44, g: 46, b: 54 },
+    0.8 * s
   );
 
-  // Roof / Architrave
-  canvas.drawLine(6 * s, 7.5 * s, 26 * s, 7.5 * s, { r: 244, g: 244, b: 246 }, 1.6 * s);
-  canvas.drawLine(7.5 * s, 10 * s, 24.5 * s, 10 * s, { r: 209, g: 213, b: 219 }, 1.3 * s);
+  // Pure white tapered Enso brush loop (serene tight gap in upper-right)
+  const cx = 16 * s;
+  const cy = 16 * s;
+  const ringR = 9.4 * s;
+  const startAngle = -Math.PI * 0.28;
+  const sweep = Math.PI * 1.76;
 
-  // 4 Pillars of memory
-  const blue = { r: 59, g: 130, b: 246 }; // #3b82f6
-  const white = { r: 244, g: 244, b: 246 }; // #f4f4f6
+  const steps = Math.max(120, Math.round(size * 2.5));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    // Counter-clockwise graceful stroke with subtle calligraphic taper
+    const angle = startAngle - t * sweep;
+    const x = cx + Math.cos(angle) * ringR;
+    const y = cy + Math.sin(angle) * ringR;
+    const taper = 0.58 + 0.48 * Math.sin(Math.pow(t, 0.78) * Math.PI);
+    const radiusPx = 1.65 * s * taper;
 
-  canvas.drawLine(9.5 * s, 11 * s, 9.5 * s, 21 * s, blue, 1.8 * s);
-  canvas.drawLine(13.8 * s, 11 * s, 13.8 * s, 21 * s, white, 1.8 * s);
-  canvas.drawLine(18.2 * s, 11 * s, 18.2 * s, 21 * s, white, 1.8 * s);
-  canvas.drawLine(22.5 * s, 11 * s, 22.5 * s, 21 * s, blue, 1.8 * s);
-
-  // Base / Plinth
-  canvas.drawLine(7.5 * s, 22 * s, 24.5 * s, 22 * s, { r: 209, g: 213, b: 219 }, 1.3 * s);
-  canvas.drawLine(5 * s, 24.5 * s, 27 * s, 24.5 * s, { r: 244, g: 244, b: 246 }, 1.6 * s);
+    const minX = Math.floor(x - radiusPx - 1);
+    const maxX = Math.ceil(x + radiusPx + 1);
+    const minY = Math.floor(y - radiusPx - 1);
+    const maxY = Math.ceil(y + radiusPx + 1);
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const d = Math.hypot(px + 0.5 - x, py + 0.5 - y);
+        if (d <= radiusPx + 0.7) {
+          const a = Math.min(1, Math.max(0, radiusPx + 0.7 - d));
+          canvas.setPixel(px, py, 255, 255, 255, a);
+        }
+      }
+    }
+  }
 
   return canvas.buffer;
 }

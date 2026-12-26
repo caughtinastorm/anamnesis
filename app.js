@@ -22,6 +22,9 @@ import { initCollectionPicker } from "./js/picker.js";
 import { initIntroTour } from "./js/intro.js";
 import { checkAndSeedStarterDecks } from "./js/presets.js";
 import { initAnalyticsUI, renderAnalyticsView } from "./js/analytics-ui.js";
+import { initKanjiLab } from "./js/kanji-lab.js";
+import { initRoadmap } from "./js/roadmap.js";
+import { emitXpChanged } from "./js/xp.js";
 
 // Wire up sync callbacks so all modules trigger debounced background sync
 const requestSync = (delayMs = 1200) => requestDebouncedSync(delayMs);
@@ -34,6 +37,7 @@ explorerOnSync(requestSync);
 
 // Cheap daily counters stay current; collection tools render when opened.
 onCardsRefreshed(refreshDashboard);
+onCardsRefreshed(() => emitXpChanged());
 const visibleView = id => document.getElementById(id)?.classList.contains('active');
 const visibleDeckTab = id => visibleView('view-decks') && document.getElementById(id)?.classList.contains('active');
 const refreshers = [
@@ -140,6 +144,8 @@ async function initApp() {
     initDashboardPickerButton();
     initIntroTour();
     initAnalyticsUI();
+    initKanjiLab();
+    initRoadmap();
 
     registerServiceWorker();
 

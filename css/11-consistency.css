@@ -387,33 +387,6 @@ select:focus {
     margin-right: auto;
   }
 
-  /* "Decks & Folders" plus the long Windows Explorer description is redundant:
-     the tab labels already establish the workspace. */
-  #view-decks > .view-header {
-    display: none;
-  }
-
-  /* Center the workspace navigation instead of leaving a small pill on the
-     left edge. */
-  #view-decks > .decks-nav-tabs {
-    display: flex;
-    width: min(760px, 100%);
-    max-width: 760px;
-    margin: 0 auto 16px;
-    justify-content: stretch;
-    align-items: stretch;
-    padding: 5px;
-    gap: 4px;
-  }
-
-  #view-decks > .decks-nav-tabs .btn-deck-tab {
-    flex: 1 1 0;
-    justify-content: center;
-    min-height: 44px;
-    padding: 10px 18px;
-    font-size: 0.9rem;
-  }
-
   #view-decks > .deck-tab-panel {
     width: 100%;
     margin: 0 auto;

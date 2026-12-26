@@ -194,7 +194,7 @@ export function updateUIStats() {
   // Primary Start Due Button
   if (dom.btnStartReview) {
     dom.btnStartReview.classList.toggle("hidden", due === 0);
-    dom.btnStartReview.innerHTML = `Start reviewing <span aria-hidden="true">→</span>`;
+    dom.btnStartReview.innerHTML = `<span>Start reviewing</span> <kbd class="kbd-space-badge">Space</kbd>`;
   }
 
   // Unlimited Practice Review Button

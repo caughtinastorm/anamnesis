@@ -10,7 +10,7 @@
 
 import { cardState } from "./state.js";
 import { showToast, showModal, scrollToElement } from "./ui.js";
-import { getCardFolder, getCardDeck, getCardFullHierarchy, matchesDeckSelection, formatDeckSelectionLabel, limitText, escapeHTML, sanitizeHTML } from "./utils.js";
+import { getCardFolder, getCardDeck, getCardFullHierarchy, matchesDeckSelection, formatDeckSelectionLabel, limitText, escapeHTML, sanitizeHTML, plainText } from "./utils.js";
 import { isCardDue, isCardNew, getCardNextReview, createDefaultFSRSStats } from "../fsrs.js";
 import * as db from "../db.js";
 import { loadCardsFromDB } from "./cards.js";
@@ -425,7 +425,7 @@ function renderNextBrowserChunk() {
     tdBack.className = "browser-cell-back";
     let backHtml = `<span>${sanitizeHTML(card.back)}</span>`;
     if (card.description) {
-      backHtml += `<div class="browser-cell-desc">${escapeHTML(card.description)}</div>`;
+      backHtml += `<div class="browser-cell-desc">${escapeHTML(plainText(card.description))}</div>`;
     }
     tdBack.innerHTML = backHtml;
     row.appendChild(tdBack);

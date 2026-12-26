@@ -432,7 +432,7 @@ export function renderStudyForecast(cards = []) {
 
   for (let i = 0; i < 7; i++) {
     const d = new Date(startOfToday + i * ONE_DAY_MS);
-    const dayLabel = i === 0 ? "Today" : (i === 1 ? "Tomorrow" : d.toLocaleDateString(undefined, { weekday: 'short' }));
+    const dayLabel = i === 0 ? "Today" : (i === 1 ? "Tomorrow" : d.toLocaleDateString('en-US', { weekday: 'short' }));
     dayNames.push(dayLabel);
   }
 

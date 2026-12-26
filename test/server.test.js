@@ -14,7 +14,7 @@ try {
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     assert.ok(response.headers.get('content-security-policy').includes("object-src 'none'"));
     assert.equal(response.headers.get('content-security-policy'), SECURITY_HEADERS['Content-Security-Policy']);
-    assert.ok((await response.text()).includes('anamnesis'));
+    assert.ok((await response.text()).includes('Koto'));
     const head = await fetch(origin, { method: 'HEAD' });
     assert.equal(await head.text(), '');
     const unchanged = await fetch(origin, { headers: { 'If-None-Match': response.headers.get('etag') } });
